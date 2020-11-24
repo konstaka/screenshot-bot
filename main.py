@@ -91,7 +91,12 @@ async def process(message):
     if not message.content.startswith('!incoming'):
         return
 
-    account_name = message.content[message.content.find(' ')+1:len(message.content)]
+    content = message.content[message.content.find(' ')+1:]
+    account_name = content
+    comment_text = '--'
+    if '\n' in content:
+        account_name = content.split('\n')[0]
+        comment_text = content.split('\n')[1]
     if (len(account_name) <= 1):
         print('no account provided')
         return
@@ -109,7 +114,11 @@ async def process(message):
         return
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
-    csv_rows = parse_string_to_sheets_csv(account_name, ocr_response.full_text_annotation.text)
+    csv_rows = parse_string_to_sheets_csv(
+        account_name,
+        comment_text,
+        ocr_response.full_text_annotation.text
+    )
     channel_response = '\n'.join(csv_rows)
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
@@ -128,13 +137,13 @@ def handle_image(account_name, url):
     return ocr_response
 
 
-def parse_string_to_sheets_csv(account_name, string):
-    print(string)
+def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
+    print(ocr_text)
     if account_name.lower() not in village_data.keys():
         print('account not found')
         return ['account not found']
     # print(village_data[account_name.lower()])
-    lines = list(filter(lambda x: x not in ['?', 'Arrival', 'Troops'], string.split('\n')))
+    lines = list(filter(lambda x: x not in ['?', 'Arrival', 'Troops'], ocr_text.split('\n')))
     print(lines)
 
     rows = []
@@ -218,7 +227,7 @@ def parse_string_to_sheets_csv(account_name, string):
             + ' ' + json_row['target_name'] + '/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
-            + '  '\
+            + ' ' + comment_text\
             + ' ' + (datetime.now() - timedelta(hours=1)).strftime('%d.%m.%Y/%H:%M')
         print(csv_row)
         csv_rows.append(csv_row)
