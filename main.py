@@ -30,9 +30,9 @@ for village in villages:
         village_data[rest[3].lower()][rest[1]] = {
             "x_coord": first_numbers[1], "y_coord": first_numbers[2]
         }
-json = json.dumps(village_data)
+js = json.dumps(village_data)
 file = open('village_data.json', 'w+')
-file.write(json)
+file.write(js)
 file.close()
 """
 
@@ -47,12 +47,21 @@ async def on_ready():
 
 @client.event
 async def on_message(message):
-    await process(message)
-
+    if message.author == client.user:
+        return
+    if message.content.startswith('!incoming'):
+        await process(message)
+    if message.content.startswith('!addvillage'):
+        await addvillage(message)
 
 @client.event
 async def on_message_edit(old_message, message):
-    await process(message)
+    if message.author == client.user:
+        return
+    if message.content.startswith('!incoming'):
+        await process(message)
+    if message.content.startswith('!addvillage'):
+        await addvillage(message)
 
 
 @client.event
@@ -85,12 +94,6 @@ async def on_reaction_add(reaction, user):
 
 
 async def process(message):
-    if message.author == client.user:
-        return
-
-    if not message.content.startswith('!incoming'):
-        return
-
     content = message.content[message.content.find(' ')+1:]
     account_name = content
     comment_text = '--'
@@ -152,6 +155,8 @@ def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
     while True:
         attacker_village = lines.pop(0)
         if not attacker_village:
+            break
+        if 'Troops in this village and its oases' in attacker_village:
             break
         if 'Incoming troops' in attacker_village:
             continue
@@ -232,6 +237,30 @@ def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
         print(csv_row)
         csv_rows.append(csv_row)
     return csv_rows
+
+
+async def addvillage(message):
+    content = message.content.split(' ')
+    if len(content) != 5:
+        await message.channel.send('syntax error')
+        return
+
+    global village_data
+
+    if content[1].lower() not in village_data.keys():
+        await message.channel.send('account not found')
+        return
+
+    village_data[content[1].lower()][content[2]] = {
+        "x_coord": content[3],
+        "y_coord": content[4]
+    }
+    js = json.dumps(village_data)
+    file = open('village_data.json', 'w+')
+    file.write(js)
+    file.close()
+    await message.channel.send('village added')
+
 
 
 client.run(os.getenv('DISCORD_TOKEN'))
