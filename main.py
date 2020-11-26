@@ -117,7 +117,8 @@ async def process(message):
         return
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
-    csv_rows = parse_string_to_sheets_csv(
+    csv_rows = await parse_string_to_sheets_csv(
+        message,
         account_name,
         comment_text,
         ocr_response.full_text_annotation.text
@@ -140,7 +141,7 @@ def handle_image(account_name, url):
     return ocr_response
 
 
-def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
+async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_text):
     print(ocr_text)
     if account_name.lower() not in village_data.keys():
         print('account not found')
@@ -163,6 +164,11 @@ def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
 
         event_line = lines.pop(0)
         if ' reinforces ' in event_line or ' raids ' in event_line:
+            if ' raids ' in event_line:
+                await message.add_reaction('🇫')
+                await message.add_reaction('🇦')
+                await message.add_reaction('🇷')
+                await message.add_reaction('🇲')
             lines.pop(0)
             travel_hours_in = lines.pop(0)
             while 'in' not in travel_hours_in:
@@ -173,7 +179,10 @@ def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
         attacking_player = attacks[0]
         target_village = attacks[1]
 
-        coords = lines.pop(0).split('|')
+        coords = lines.pop(0)
+        while '(' not in coords and ')' not in coords:
+            coords = lines.pop(0)
+        coords = coords.split('|')
         attacker_x = coords[0].replace('(', '').strip().replace('–', '-')
         attacker_y = coords[1].replace(')', '').strip().replace('–', '-')
 
@@ -187,7 +196,7 @@ def parse_string_to_sheets_csv(account_name, comment_text, ocr_text):
         landing_time_obj = datetime.strptime(
             landing_date.strftime('%d.%m.%Y ') + landing_time.replace('.', ':'), '%d.%m.%Y %H:%M:%S'
         )
-        while travel_hours > 24:
+        while travel_hours >= 24:
             landing_date = landing_date + timedelta(days=1)
             travel_hours = travel_hours - 24
         # One hour difference from this machine to server time
