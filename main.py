@@ -182,9 +182,14 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         coords = lines.pop(0)
         while '(' not in coords and ')' not in coords:
             coords = lines.pop(0)
-        coords = coords.split('|')
-        attacker_x = coords[0].replace('(', '').strip().replace('–', '-')
-        attacker_y = coords[1].replace(')', '').strip().replace('–', '-')
+        # Hacky monkeypatch to catch the one violating x-coord...
+        if '|' not in coords and (coords.startswith('-91') or coords.startswith('–91')):
+            attacker_x = '-9'
+            attacker_y = coords[2:].replace(')', '').strip().replace('–', '-')
+        else:
+            coords = coords.split('|')
+            attacker_x = coords[0].replace('(', '').strip().replace('–', '-')
+            attacker_y = coords[1].replace(')', '').strip().replace('–', '-')
 
         travel_hours_in = lines.pop(0)
         while 'in' not in travel_hours_in:
