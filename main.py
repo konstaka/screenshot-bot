@@ -252,7 +252,7 @@ async def addvillage(message):
         await message.channel.send('account not found')
         return
 
-    village_name = ' '.join(content[1:len(content) - 2])
+    village_name = ' '.join(content[2:len(content) - 2])
 
     village_data[content[1].lower()][village_name] = {
         'x_coord': content[len(content) - 2],
