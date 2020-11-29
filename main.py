@@ -204,8 +204,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         while travel_hours >= 24:
             landing_date = landing_date + timedelta(days=1)
             travel_hours = travel_hours - 24
-        # One hour difference from this machine to server time
-        if (datetime.now() - timedelta(hours=1) - landing_time_obj).total_seconds() > 0:
+        if (datetime.now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
         if target_village in village_data[account_name.lower()].keys():
@@ -247,7 +246,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
             + ' ' + comment_text\
-            + ' ' + (datetime.now() - timedelta(hours=1)).strftime('%d.%m.%Y/%H:%M')
+            + ' ' + datetime.now().strftime('%d.%m.%Y/%H:%M')
         print(csv_row)
         csv_rows.append(csv_row)
     return csv_rows
