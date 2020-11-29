@@ -139,7 +139,7 @@ def handle_image(account_name, url):
     print(url)
     res = requests.get(url, stream=True)
     content = io.BytesIO(res.content).read()
-    img = vision.types.Image(content=content)
+    img = vision.Image(content=content)
     ocr_response = vision_client.text_detection(img)
     #print(ocr_response)
     #print ('done')
