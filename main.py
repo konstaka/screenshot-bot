@@ -20,7 +20,7 @@ sheet = sheets.open(os.getenv('SHEET_NAME'))
 worksheet = sheet.worksheet('Incomings')
 
 
-file = open('village_data.json')
+file = open('data/village_data.json')
 village_data = json.load(file)
 
 
