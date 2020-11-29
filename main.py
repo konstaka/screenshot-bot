@@ -15,30 +15,10 @@ from datetime import timedelta
 load_dotenv()
 client = discord.Client()
 vision_client = vision.ImageAnnotatorClient()
-sheets = gspread.service_account(filename='sheets_service_account.json')
-sheet = sheets.open('IKEA - COM2 - ROSTER')
+sheets = gspread.service_account(filename='private/sheets_service_account.json')
+sheet = sheets.open(os.getenv('SHEET_NAME'))
 worksheet = sheet.worksheet('Incomings')
 
-"""
-print('fetching map.sql')
-map_sql = requests.get(os.getenv('MAPSQL_URL'))
-villages = map_sql.content.decode().split('\n')
-print('map.sql fetched, length {}'.format(len(villages)))
-village_data = {}
-for village in villages:
-    first_numbers = village[30:village.find('\'')-1].split(',')
-    rest = village[village.find('\''):].split('\'')
-    if len(first_numbers) == 5 and len(rest) == 7:
-        if not rest[3].lower() in village_data.keys():
-            village_data[rest[3].lower()] = {}
-        village_data[rest[3].lower()][rest[1]] = {
-            "x_coord": first_numbers[1], "y_coord": first_numbers[2]
-        }
-js = json.dumps(village_data)
-file = open('village_data.json', 'w+')
-file.write(js)
-file.close()
-"""
 
 file = open('village_data.json')
 village_data = json.load(file)
@@ -262,7 +242,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
 
 async def addvillage(message):
     content = message.content.split(' ')
-    if len(content) != 5:
+    if len(content) < 5:
         await message.channel.send('syntax error')
         return
 
@@ -272,12 +252,14 @@ async def addvillage(message):
         await message.channel.send('account not found')
         return
 
-    village_data[content[1].lower()][content[2]] = {
-        'x_coord': content[3],
-        'y_coord': content[4]
+    village_name = ' '.join(content[1:len(content) - 2])
+
+    village_data[content[1].lower()][village_name] = {
+        'x_coord': content[len(content) - 2],
+        'y_coord': content[len(content) - 1]
     }
     js = json.dumps(village_data)
-    file = open('village_data.json', 'w+')
+    file = open('data/village_data.json', 'w+')
     file.write(js)
     file.close()
     await message.channel.send('village added')
