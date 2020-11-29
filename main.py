@@ -4,6 +4,7 @@ import io
 import filetype
 import requests
 import json
+import gspread
 
 from dotenv import load_dotenv
 from google.cloud import vision
@@ -14,6 +15,9 @@ from datetime import timedelta
 load_dotenv()
 client = discord.Client()
 vision_client = vision.ImageAnnotatorClient()
+sheets = gspread.service_account(filename='sheets_service_account.json')
+sheet = sheets.open('IKEA - COM2 - ROSTER')
+worksheet = sheet.worksheet('Incomings')
 
 """
 print('fetching map.sql')
@@ -117,15 +121,16 @@ async def process(message):
         return
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
-    csv_rows = await parse_string_to_sheets_csv(
+    channel_rows, json_rows = await parse_string_to_sheets_csv(
         message,
         account_name,
         comment_text,
         ocr_response.full_text_annotation.text
     )
-    channel_response = '\n'.join(csv_rows)
+    channel_response = '\n'.join(channel_rows)
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
+    await post_sheets(json_rows)
 
 
 def handle_image(account_name, url):
@@ -143,14 +148,14 @@ def handle_image(account_name, url):
 
 async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_text):
     print(ocr_text)
-    if account_name.lower() not in village_data.keys():
+    if account_name.strip().lower() not in village_data.keys():
         print('account not found')
         return ['account not found']
     # print(village_data[account_name.lower()])
     lines = list(filter(lambda x: x not in ['?', 'Arrival', 'Troops'], ocr_text.split('\n')))
     print(lines)
 
-    rows = []
+    json_rows = []
     wave_counts = {}
 
     while True:
@@ -207,12 +212,12 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         if (datetime.now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
-        if target_village in village_data[account_name.lower()].keys():
+        if target_village in village_data[account_name.strip().lower()].keys():
             row = {
                 'landing_time': landing_date.strftime('%d.%m.%Y/') + landing_time.replace('.', ':'),
-                'target_name': account_name,
-                'target_x': village_data[account_name.lower()][target_village]['x_coord'],
-                'target_y': village_data[account_name.lower()][target_village]['y_coord'],
+                'target_name': account_name.strip(),
+                'target_x': village_data[account_name.strip().lower()][target_village]['x_coord'],
+                'target_y': village_data[account_name.strip().lower()][target_village]['y_coord'],
                 'attacking_player': attacking_player,
                 'attacker_x': attacker_x,
                 'attacker_y': attacker_y,
@@ -225,31 +230,34 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
                 + ';' + row['attacker_y']
             if row_hash not in wave_counts:
                 wave_counts[row_hash] = 0
-                rows.append(row)
+                json_rows.append(row)
             wave_counts[row_hash] = wave_counts[row_hash] + 1
 
     #print(rows)
     #print(wave_counts)
-    csv_rows = []
-    for json_row in rows:
+    channel_rows = []
+    for json_row in json_rows:
         row_hash = json_row['landing_time']\
             + ';' + json_row['target_x']\
             + ';' + json_row['target_y']\
             + ';' + json_row['attacker_x']\
             + ';' + json_row['attacker_y']
-        csv_row = json_row['landing_time']\
-            + ' ' + '{}'.format(wave_counts[row_hash])\
+        json_row['waves'] = '{}'.format(wave_counts[row_hash])
+        json_row['comment_text'] = comment_text
+        channel_row = json_row['landing_time']\
+            + ' ' + '{}'.format(json_row['waves'])\
             + ' ' + json_row['attacking_player'] + '/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
             + ' ' + json_row['attacker_x']\
             + ' ' + json_row['attacker_y']\
             + ' ' + json_row['target_name'] + '/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
-            + ' ' + comment_text\
+            + ' ' + json_row['comment_text']\
             + ' ' + datetime.now().strftime('%d.%m.%Y/%H:%M')
-        print(csv_row)
-        csv_rows.append(csv_row)
-    return csv_rows
+        print(channel_row)
+        channel_rows.append(channel_row)
+
+    return channel_rows, json_rows
 
 
 async def addvillage(message):
@@ -265,8 +273,8 @@ async def addvillage(message):
         return
 
     village_data[content[1].lower()][content[2]] = {
-        "x_coord": content[3],
-        "y_coord": content[4]
+        'x_coord': content[3],
+        'y_coord': content[4]
     }
     js = json.dumps(village_data)
     file = open('village_data.json', 'w+')
@@ -274,6 +282,28 @@ async def addvillage(message):
     file.close()
     await message.channel.send('village added')
 
+
+async def post_sheets(json_rows):
+    mapped_rows = list(map(json_to_sheet_values, json_rows))
+    print(mapped_rows)
+    next_free_row = len(worksheet.get_all_values()) + 1
+    print(next_free_row)
+    worksheet.update(f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows)
+
+
+def json_to_sheet_values(json_row):
+    row = []
+    row.append(datetime.strptime(json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%d.%m.%Y %H:%M:%S'))
+    row.append(json_row['waves'])
+    row.append(json_row['attacking_player'] + ' (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
+    row.append(json_row['attacker_x'])
+    row.append(json_row['attacker_y'])
+    row.append(json_row['target_name'] + ' (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
+    row.append(json_row['target_x'])
+    row.append(json_row['target_y'])
+    row.append(json_row['comment_text'])
+    row.append(datetime.now().strftime('%d.%m.%Y %H:%M'))
+    return row
 
 
 client.run(os.getenv('DISCORD_TOKEN'))
