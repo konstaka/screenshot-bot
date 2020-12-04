@@ -12,6 +12,7 @@ map_sql = requests.get(os.getenv('MAPSQL_URL'))
 villages = map_sql.content.decode().split('\n')
 print('map.sql fetched, length {}'.format(len(villages)))
 village_data = {}
+ally_data = {}
 for village in villages:
     first_numbers = village[30:village.find('\'')-1].split(',')
     rest = village[village.find('\''):].split('\'')
@@ -21,7 +22,13 @@ for village in villages:
         village_data[rest[3].lower()][rest[1]] = {
             "x_coord": first_numbers[1], "y_coord": first_numbers[2]
         }
+        village_hash = first_numbers[1] + ";" + first_numbers[2]
+        ally_data[village_hash.replace('–', '-')] = rest[5]
 js = json.dumps(village_data)
 file = open('data/village_data.json', 'w+')
 file.write(js)
+file.close()
+allys = json.dumps(ally_data)
+file = open('data/ally_data.json', 'w+')
+file.write(allys)
 file.close()

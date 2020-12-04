@@ -23,6 +23,9 @@ worksheet = sheet.worksheet('Incomings')
 file = open('data/village_data.json')
 village_data = json.load(file)
 
+allyfile = open('data/ally_data.json')
+ally_data = json.load(allyfile)
+
 
 @client.event
 async def on_ready():
@@ -224,12 +227,16 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             + ';' + json_row['attacker_y']
         json_row['waves'] = '{}'.format(wave_counts[row_hash])
         json_row['comment_text'] = comment_text
+        attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
+        attacker_hash = attacker_hash.replace('–', '-')
+        target_hash = json_row['target_x'] + ";" + json_row['target_y']
+        target_hash = target_hash.replace('–', '-')
         channel_row = json_row['landing_time']\
             + ' ' + '{}'.format(json_row['waves'])\
-            + ' ' + json_row['attacking_player'] + '/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
+            + ' ' + json_row['attacking_player'] + '/[' + ally_data[attacker_hash] + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
             + ' ' + json_row['attacker_x']\
             + ' ' + json_row['attacker_y']\
-            + ' ' + json_row['target_name'] + '/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
+            + ' ' + json_row['target_name'] + '/[' + ally_data[target_hash] + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
             + ' ' + json_row['comment_text']\
@@ -275,12 +282,16 @@ async def post_sheets(json_rows):
 
 def json_to_sheet_values(json_row):
     row = []
+    attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
+    attacker_hash = attacker_hash.replace('–', '-')
+    target_hash = json_row['target_x'] + ";" + json_row['target_y']
+    target_hash = target_hash.replace('–', '-')
     row.append(datetime.strptime(json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%d.%m.%Y %H:%M:%S'))
     row.append(json_row['waves'])
-    row.append(json_row['attacking_player'] + ' (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
+    row.append(json_row['attacking_player'] + ' [' + ally_data[attacker_hash] + '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
     row.append(json_row['attacker_x'])
     row.append(json_row['attacker_y'])
-    row.append(json_row['target_name'] + ' (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
+    row.append(json_row['target_name'] + ' [' + ally_data[target_hash] + '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
     row.append(json_row['target_x'])
     row.append(json_row['target_y'])
     row.append(json_row['comment_text'])
