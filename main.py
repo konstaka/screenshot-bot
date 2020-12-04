@@ -18,7 +18,10 @@ vision_client = vision.ImageAnnotatorClient()
 sheets = gspread.service_account(filename='private/sheets_service_account.json')
 sheet = sheets.open(os.getenv('SHEET_NAME'))
 worksheet = sheet.worksheet('Incomings')
-
+sheet2 = sheets.open(os.getenv('SHEET2_NAME'))
+worksheet2 = sheet2.worksheet('Paste IKEA')
+sheet3 = sheets.open(os.getenv('SHEET3_NAME'))
+worksheet3 = sheet3.worksheet('Paste Attacks')
 
 file = open('data/village_data.json')
 village_data = json.load(file)
@@ -40,6 +43,7 @@ async def on_message(message):
         await process(message)
     if message.content.startswith('!addvillage'):
         await addvillage(message)
+
 
 @client.event
 async def on_message_edit(old_message, message):
@@ -113,7 +117,9 @@ async def process(message):
     channel_response = '\n'.join(channel_rows)
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
-    await post_sheets(json_rows)
+    await post_sheets(worksheet, json_rows)
+    await post_sheets(worksheet2, json_rows)
+    await post_sheets(worksheet3, json_rows)
 
 
 def handle_image(account_name, url):
@@ -272,12 +278,12 @@ async def addvillage(message):
     await message.channel.send('village added')
 
 
-async def post_sheets(json_rows):
+async def post_sheets(sheet_tab, json_rows):
     mapped_rows = list(map(json_to_sheet_values, json_rows))
     print(mapped_rows)
-    next_free_row = len(worksheet.get_all_values()) + 1
+    next_free_row = len(sheet_tab.get_all_values()) + 1
     print(next_free_row)
-    worksheet.update(f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows)
+    sheet_tab.update(f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
 
 
 def json_to_sheet_values(json_row):
@@ -286,16 +292,16 @@ def json_to_sheet_values(json_row):
     attacker_hash = attacker_hash.replace('–', '-')
     target_hash = json_row['target_x'] + ";" + json_row['target_y']
     target_hash = target_hash.replace('–', '-')
-    row.append(datetime.strptime(json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%d.%m.%Y %H:%M:%S'))
+    row.append(datetime.strptime(json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
     row.append(json_row['waves'])
     row.append(json_row['attacking_player'] + ' [' + ally_data[attacker_hash] + '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
-    row.append(json_row['attacker_x'])
-    row.append(json_row['attacker_y'])
+    row.append(json_row['attacker_x'].replace('-', '−'))
+    row.append(json_row['attacker_y'].replace('-', '−'))
     row.append(json_row['target_name'] + ' [' + ally_data[target_hash] + '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
-    row.append(json_row['target_x'])
-    row.append(json_row['target_y'])
+    row.append(json_row['target_x'].replace('-', '−'))
+    row.append(json_row['target_y'].replace('-', '−'))
     row.append(json_row['comment_text'])
-    row.append(datetime.now().strftime('%d.%m.%Y %H:%M'))
+    row.append(datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
     return row
 
 
