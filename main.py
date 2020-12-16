@@ -281,6 +281,7 @@ async def addvillage(message):
 async def post_sheets(sheet_tab, json_rows):
     mapped_rows = list(map(json_to_sheet_values, json_rows))
     print(mapped_rows)
+    sheet_tab.add_rows(len(mapped_rows))
     next_free_row = len(sheet_tab.get_all_values()) + 1
     print(next_free_row)
     sheet_tab.update(f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
