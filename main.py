@@ -254,27 +254,66 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
 
 
 async def addvillage(message):
-    content = message.content.split(' ')
-    if len(content) < 5:
-        await message.channel.send('syntax error')
+    content = message.content.split('\n')
+    if len(content) < 3:
+        await message.channel.send('syntax:')
+        await message.channel.send('!addvillage account_name\nvillage_name\nx_coord y_coord alliance')
         return
 
-    global village_data
+    name_row = content[0].split(' ')
+    if len(name_row) < 2:
+        await message.channel.send('syntax:')
+        await message.channel.send(
+            '!addvillage account_name\nvillage_name\nx_coord y_coord alliance'
+        )
+        return
+    account_name = ' '.join(name_row[1:])
 
-    if content[1].lower() not in village_data.keys():
+    village_name = content[1]
+    if len(village_name) < 1:
+        await message.channel.send('syntax:')
+        await message.channel.send(
+            '!addvillage account_name\nvillage_name\nx_coord y_coord alliance'
+        )
+        return
+
+    info_row = content[2].split(' ')
+    if len(info_row) < 3:
+        await message.channel.send('syntax:')
+        await message.channel.send(
+            '!addvillage account_name\nvillage_name\nx_coord y_coord alliance'
+        )
+        return
+    x_coord = info_row[0]
+    y_coord = info_row[1]
+    alliance = ' '.join(info_row[2:])
+
+    global village_data
+    global ally_data
+
+    if account_name.lower() not in village_data.keys():
         await message.channel.send('account not found')
         return
 
-    village_name = ' '.join(content[2:len(content) - 2])
-
-    village_data[content[1].lower()][village_name] = {
-        'x_coord': content[len(content) - 2],
-        'y_coord': content[len(content) - 1]
+    village_data[account_name.lower()][village_name] = {
+        'x_coord': x_coord,
+        'y_coord': y_coord
     }
+
+    village_hash = x_coord + ';' + y_coord
+    village_hash = village_hash.replace('–', '-')
+    ally_data[village_hash] = alliance
+
     js = json.dumps(village_data)
     file = open('data/village_data.json', 'w+')
     file.write(js)
     file.close()
+
+    allys = json.dumps(ally_data)
+    file = open('data/ally_data.json', 'w+')
+    file.write(allys)
+    file.close()
+
     await message.channel.send('village added')
 
 
