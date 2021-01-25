@@ -269,7 +269,7 @@ async def addvillage(message):
         return
     account_name = ' '.join(name_row[1:])
 
-    village_name = content[1]
+    village_name = content[1].strip()
     if len(village_name) < 1:
         await message.channel.send('syntax:')
         await message.channel.send(
