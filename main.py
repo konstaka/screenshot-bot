@@ -169,6 +169,11 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
                 travel_hours_in = lines.pop(0)
             lines.pop(0)
             continue
+        if ' attacks ' not in event_line and ' attacks ' in attacker_village:
+            # it was probably coords, put it back.
+            # most probable cause: attacker village read after event line
+            lines.insert(0, event_line)
+            event_line = attacker_village
         attacks = event_line.split(' attacks ')
         attacking_player = attacks[0]
         target_village = attacks[1]
