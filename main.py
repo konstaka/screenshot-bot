@@ -157,6 +157,8 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             continue
 
         event_line = lines.pop(0)
+        while ' reinforces ' not in event_line and ' attacks ' not in event_line and ' raids ' not in event_line:
+            event_line = lines.pop(0)
         if ' reinforces ' in event_line or ' raids ' in event_line:
             if ' raids ' in event_line:
                 await message.add_reaction('🇫')
