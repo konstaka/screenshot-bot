@@ -5,6 +5,8 @@ import filetype
 import requests
 import json
 import gspread
+import random
+import math
 
 from dotenv import load_dotenv
 from google.cloud import vision
@@ -15,19 +17,34 @@ from datetime import timedelta
 load_dotenv()
 client = discord.Client()
 vision_client = vision.ImageAnnotatorClient()
-sheets = gspread.service_account(filename='private/sheets_service_account.json')
-sheet = sheets.open(os.getenv('SHEET_NAME'))
-worksheet = sheet.worksheet('Incomings')
-sheet2 = sheets.open(os.getenv('SHEET2_NAME'))
-worksheet2 = sheet2.worksheet('Paste IKEA')
-sheet3 = sheets.open(os.getenv('SHEET3_NAME'))
-worksheet3 = sheet3.worksheet('Paste Attacks ')
+# sheets = gspread.service_account(filename='private/sheets_service_account.json')
+# sheet = sheets.open(os.getenv('SHEET_NAME'))
+# worksheet = sheet.worksheet('Incomings')
+# sheet2 = sheets.open(os.getenv('SHEET2_NAME'))
+# worksheet2 = sheet2.worksheet('Paste IKEA')
+# sheet3 = sheets.open(os.getenv('SHEET3_NAME'))
+# worksheet3 = sheet3.worksheet('Paste Attacks ')
 
 file = open('data/village_data.json')
 village_data = json.load(file)
 
 allyfile = open('data/ally_data.json')
 ally_data = json.load(allyfile)
+
+roster_file = open('data/roster.json')
+roster = json.load(roster_file)
+
+barcodes_file = open('data/barcodes.json')
+barcodes = json.load(barcodes_file)
+
+
+async def help_msg(message):
+    await message.channel.send('Welcome to Barcode Brothers. Commands:\n\
+    !help - display this info\n\
+    !register - get yourself a barcode\n\
+    !whois <name> - check a name or a barcode\n\
+    !roster - display the whole alliance\n\
+    !incoming, !addvillage - defcoord commands, ask for explanation')
 
 
 @client.event
@@ -43,6 +60,14 @@ async def on_message(message):
         await process(message)
     if message.content.startswith('!addvillage'):
         await addvillage(message)
+    if message.content.startswith('!roster'):
+        await list_players(message)
+    if message.content.startswith('!register'):
+        await register_player(message)
+    if message.content.startswith('!whois'):
+        await translate(message)
+    if (message.content.startswith('!help')):
+        await help_msg(message)
 
 
 @client.event
@@ -53,6 +78,14 @@ async def on_message_edit(old_message, message):
         await process(message)
     if message.content.startswith('!addvillage'):
         await addvillage(message)
+    if message.content.startswith('!roster'):
+        await list_players(message)
+    if message.content.startswith('!register'):
+        await register_player(message)
+    if message.content.startswith('!whois'):
+        await translate(message)
+    if (message.content.startswith('!help')):
+        await help_msg(message)
 
 
 @client.event
@@ -82,6 +115,89 @@ async def on_reaction_add(reaction, user):
             return
         await reaction.clear()
         await reaction.message.add_reaction('🆘')
+
+
+def random_5_chars():
+    chars = ''
+    num = random.randint(100000, 199999)
+    if num % 2 == 0:
+        chars += 'l'
+    else:
+        chars += 'I'
+    num = math.floor(num / 10)
+    if num % 2 == 0:
+        chars += 'l'
+    else:
+        chars += 'I'
+    num = math.floor(num / 10)
+    if num % 2 == 0:
+        chars += 'l'
+    else:
+        chars += 'I'
+    num = math.floor(num / 10)
+    if num % 2 == 0:
+        chars += 'l'
+    else:
+        chars += 'I'
+    num = math.floor(num / 10)
+    if num % 2 == 0:
+        chars += 'l'
+    else:
+        chars += 'I'
+    return chars
+
+
+def new_barcode():
+    barcode = ''
+    timeout_counter = 0
+    while True:
+        timeout_counter += 1
+        barcode = '|{}|'.format(random_5_chars()) + \
+            '|{}|'.format(random_5_chars())
+        if barcode not in barcodes:
+            break
+        if timeout_counter == 1024:
+            break
+    return barcode
+
+
+async def translate(message):
+    account = message.content[message.content.find(' ')+1:]
+    if account in barcodes.keys():
+        account = barcodes[account]
+    await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
+
+
+async def list_players(message):
+    for account in roster.keys():
+        print(roster[account])
+        await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
+
+
+async def register_player(message):
+    content = message.content.split('\n')
+    if len(content) < 3:
+        await message.channel.send('syntax:')
+        await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers')
+        return
+    account = content[0][content[0].find(' ')+1:]
+    type = content[1]
+    players = content[2]
+    barcode = new_barcode()
+    roster[account] = {}
+    roster[account]['barcode'] = barcode
+    roster[account]['type'] = type
+    roster[account]['players'] = players
+    json1 = json.dumps(roster)
+    file1 = open('data/roster.json', 'w+')
+    file1.write(json1)
+    barcodes[barcode] = account
+    json2 = json.dumps(barcodes)
+    file2 = open('data/barcodes.json', 'w+')
+    file2.write(json2)
+    print('registered:')
+    print(roster[account])
+    await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
 async def process(message):
@@ -117,9 +233,9 @@ async def process(message):
     channel_response = '\n'.join(channel_rows)
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
-    await post_sheets(worksheet, json_rows)
-    await post_sheets(worksheet2, json_rows)
-    await post_sheets(worksheet3, json_rows)
+    # await post_sheets(worksheet, json_rows)
+    # await post_sheets(worksheet2, json_rows)
+    # await post_sheets(worksheet3, json_rows)
 
 
 def handle_image(account_name, url):
@@ -130,7 +246,7 @@ def handle_image(account_name, url):
     content = io.BytesIO(res.content).read()
     img = vision.Image(content=content)
     ocr_response = vision_client.text_detection(img)
-    #print(ocr_response)
+    # print(ocr_response)
     #print ('done')
     return ocr_response
 
@@ -141,7 +257,8 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         print('account not found')
         return ['account not found']
     # print(village_data[account_name.lower()])
-    lines = list(filter(lambda x: x not in ['?', 'Arrival', 'Troops'], ocr_text.split('\n')))
+    lines = list(filter(lambda x: x not in [
+                 '?', 'Arrival', 'Troops'], ocr_text.split('\n')))
     print(lines)
 
     json_rows = []
@@ -200,7 +317,8 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         landing_date = date.today()
         landing_time = lines.pop(0).split('at')[1].strip()
         landing_time_obj = datetime.strptime(
-            landing_date.strftime('%d.%m.%Y ') + landing_time.replace('.', ':'), '%d.%m.%Y %H:%M:%S'
+            landing_date.strftime(
+                '%d.%m.%Y ') + landing_time.replace('.', ':'), '%d.%m.%Y %H:%M:%S'
         )
         while travel_hours >= 24:
             landing_date = landing_date + timedelta(days=1)
@@ -218,7 +336,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
                 'attacker_x': attacker_x,
                 'attacker_y': attacker_y,
             }
-            #print(row)
+            # print(row)
             row_hash = row['landing_time']\
                 + ';' + row['target_x']\
                 + ';' + row['target_y']\
@@ -229,8 +347,8 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
                 json_rows.append(row)
             wave_counts[row_hash] = wave_counts[row_hash] + 1
 
-    #print(rows)
-    #print(wave_counts)
+    # print(rows)
+    # print(wave_counts)
     channel_rows = []
     for json_row in json_rows:
         row_hash = json_row['landing_time']\
@@ -330,7 +448,8 @@ async def post_sheets(sheet_tab, json_rows):
     sheet_tab.add_rows(len(mapped_rows))
     next_free_row = len(sheet_tab.get_all_values()) + 1
     print(next_free_row)
-    sheet_tab.update(f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
+    sheet_tab.update(
+        f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
 
 
 def json_to_sheet_values(json_row):
@@ -339,12 +458,15 @@ def json_to_sheet_values(json_row):
     attacker_hash = attacker_hash.replace('–', '-')
     target_hash = json_row['target_x'] + ";" + json_row['target_y']
     target_hash = target_hash.replace('–', '-')
-    row.append(datetime.strptime(json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
+    row.append(datetime.strptime(
+        json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
     row.append(json_row['waves'])
-    row.append(json_row['attacking_player'] + ' [' + ally_data[attacker_hash] + '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
+    row.append(json_row['attacking_player'] + ' [' + ally_data[attacker_hash] +
+               '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
     row.append(json_row['attacker_x'].replace('-', '−'))
     row.append(json_row['attacker_y'].replace('-', '−'))
-    row.append(json_row['target_name'].upper() + ' [' + ally_data[target_hash] + '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
+    row.append(json_row['target_name'].upper() + ' [' + ally_data[target_hash] +
+               '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
     row.append(json_row['target_x'].replace('-', '−'))
     row.append(json_row['target_y'].replace('-', '−'))
     row.append(json_row['comment_text'])
