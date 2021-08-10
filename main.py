@@ -336,7 +336,11 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
                 'attacker_x': attacker_x,
                 'attacker_y': attacker_y,
             }
+<<<<<<< Updated upstream
             # print(row)
+=======
+            print(row)
+>>>>>>> Stashed changes
             row_hash = row['landing_time']\
                 + ';' + row['target_x']\
                 + ';' + row['target_y']\
