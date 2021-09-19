@@ -153,7 +153,7 @@ async def list_players(message):
     printable_accs = []
     for account in roster.keys():
         printable_accs.append(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
-    await message.channel.send('\n'.join(printable_accs))
+    await message.channel.send('\n'.join(sorted(printable_accs)))
 
 
 async def register_player(message):
