@@ -34,8 +34,8 @@ ally_data = json.load(allyfile)
 roster_file = open('data/roster.json')
 roster = json.load(roster_file)
 
-barcodes_file = open('data/barcodes.json')
-barcodes = json.load(barcodes_file)
+barcodes_to_names_file = open('data/barcodes_to_names.json')
+barcodes_to_names = json.load(barcodes_to_names_file)
 
 
 async def help_msg(message):
@@ -135,7 +135,7 @@ def new_barcode():
         timeout_counter += 1
         barcode = 'l{}l'.format(random_n_chars(5)) + \
             'l{}l'.format(random_n_chars(5))
-        if barcode not in barcodes:
+        if barcode not in barcodes_to_names.keys():
             break
         if timeout_counter == 1024:
             break
@@ -144,8 +144,8 @@ def new_barcode():
 
 async def translate(message):
     account = message.content[message.content.find(' ')+1:]
-    if account in barcodes.keys():
-        account = barcodes[account]
+    if account in barcodes_to_names.keys():
+        account = barcodes_to_names[account]
     await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
 
 
@@ -173,9 +173,9 @@ async def register_player(message):
     json1 = json.dumps(roster)
     file1 = open('data/roster.json', 'w+')
     file1.write(json1)
-    barcodes[barcode] = account
-    json2 = json.dumps(barcodes)
-    file2 = open('data/barcodes.json', 'w+')
+    barcodes_to_names[barcode] = account
+    json2 = json.dumps(barcodes_to_names)
+    file2 = open('data/barcodes_to_names.json', 'w+')
     file2.write(json2)
     print('registered:')
     print(roster[account])
