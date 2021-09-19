@@ -117,33 +117,14 @@ async def on_reaction_add(reaction, user):
         await reaction.message.add_reaction('🆘')
 
 
-def random_5_chars():
+def random_n_chars(n):
     chars = ''
-    num = random.randint(100000, 199999)
-    if num % 2 == 0:
-        chars += 'l'
-    else:
-        chars += 'I'
-    num = math.floor(num / 10)
-    if num % 2 == 0:
-        chars += 'l'
-    else:
-        chars += 'I'
-    num = math.floor(num / 10)
-    if num % 2 == 0:
-        chars += 'l'
-    else:
-        chars += 'I'
-    num = math.floor(num / 10)
-    if num % 2 == 0:
-        chars += 'l'
-    else:
-        chars += 'I'
-    num = math.floor(num / 10)
-    if num % 2 == 0:
-        chars += 'l'
-    else:
-        chars += 'I'
+    for m in range(n):
+        num = random.randint(100000, 199999)
+        if num % 2 == 0:
+            chars += 'l'
+        else:
+            chars += 'I'
     return chars
 
 
@@ -152,8 +133,8 @@ def new_barcode():
     timeout_counter = 0
     while True:
         timeout_counter += 1
-        barcode = '|{}|'.format(random_5_chars()) + \
-            '|{}|'.format(random_5_chars())
+        barcode = 'l{}l'.format(random_n_chars(5)) + \
+            'l{}l'.format(random_n_chars(5))
         if barcode not in barcodes:
             break
         if timeout_counter == 1024:
@@ -169,9 +150,10 @@ async def translate(message):
 
 
 async def list_players(message):
+    printable_accs = []
     for account in roster.keys():
-        print(roster[account])
-        await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
+        printable_accs.append(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
+    await message.channel.send('\n'.join(printable_accs))
 
 
 async def register_player(message):
