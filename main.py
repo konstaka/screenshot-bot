@@ -151,8 +151,15 @@ async def translate(message):
     account = message.content[message.content.find(' ')+1:]
     if account in barcodes_to_names.keys():
         account = barcodes_to_names[account]
-    await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
-
+    if account in roster.keys():
+        await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
+    else:
+        player_name = account
+        accounts = []
+        for account_name in roster.keys():
+            if player_name.lower() in roster[account_name]['players'].lower():
+                accounts.append(account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players'])
+        await message.channel.send('\n'.join(accounts))
 
 def is_off(account):
     return 'off' in roster[account]['type'].lower()
