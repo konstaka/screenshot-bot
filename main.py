@@ -16,7 +16,7 @@ from datetime import timedelta
 
 load_dotenv()
 client = discord.Client()
-vision_client = vision.ImageAnnotatorClient()
+# vision_client = vision.ImageAnnotatorClient()
 # sheets = gspread.service_account(filename='private/sheets_service_account.json')
 # sheet = sheets.open(os.getenv('SHEET_NAME'))
 # worksheet = sheet.worksheet('Incomings')
@@ -154,6 +154,9 @@ def is_off(account):
 def is_hybrid(account):
     return 'hybrid' in roster[account]['type'].lower()
 
+def is_ghost(account):
+    return 'ghost' in roster[account]['type'].lower()
+
 def is_def(account):
     return 'def' in roster[account]['type'].lower()
 
@@ -166,14 +169,14 @@ async def list_players(message):
         acc_string = account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players']
         if is_off(account):
             offs.append(acc_string)
-        else if is_hybrid(account):
+        elif is_hybrid(account) or is_ghost(account):
             hybrids.append(acc_string)
-        else if is_def(account):
+        elif is_def(account):
             defs.append(acc_string)
-        else
+        else:
             techs.append(acc_string)
     await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
-    await message.channel.send('🏹 HYBRID 🏹\n' + '\n'.join(sorted(hybrids)))
+    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
     await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
     await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
 
