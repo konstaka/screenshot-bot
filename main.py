@@ -155,9 +155,14 @@ async def translate(message):
     else:
         accounts = []
         for account_name in roster.keys():
-            if account_name.lower().startswith(search.lower()) or search.lower() in roster[account_name]['players'].lower():
-                accounts.append(account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players'])
+            acc_string = account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players']
+            if account_name.lower().startswith(search.lower()):
+                accounts.append(acc_string)
+            for player_name in roster[account_name]['players'].split(' '):
+                 if player_name.lower().startswith(search.lower()):
+                         accounts.append(acc_string)
         await message.channel.send('\n'.join(accounts))
+
 
 def is_off(account):
     return 'off' in roster[account]['type'].lower()
