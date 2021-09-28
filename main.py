@@ -42,6 +42,7 @@ async def help_msg(message):
     await message.channel.send('Welcome to Barcode Brothers. Commands:\n\
     !help - display this info\n\
     !register - get yourself a barcode\n\
+    !update - edit player data\n\
     !whois <name> - check a name or a barcode\n\
     !roster - display the whole alliance\n\
     !incoming, !addvillage - defcoord commands, ask for explanation')
@@ -56,17 +57,19 @@ async def on_ready():
 async def on_message(message):
     if message.author == client.user:
         return
-    if message.content.startswith('!incoming'):
+    if message.content.lower().startswith('!incoming'):
         await process(message)
-    if message.content.startswith('!addvillage'):
+    if message.content.lower().startswith('!addvillage'):
         await addvillage(message)
-    if message.content.startswith('!roster'):
+    if message.content.lower().startswith('!roster'):
         await list_players(message)
-    if message.content.startswith('!register'):
+    if message.content.lower().startswith('!register'):
         await register_player(message)
-    if message.content.startswith('!whois'):
+    if message.content.lower().startswith('!update'):
+        await update_player(message)
+    if message.content.lower().startswith('!whois'):
         await translate(message)
-    if (message.content.startswith('!help')):
+    if (message.content.lower().startswith('!help')):
         await help_msg(message)
 
 
@@ -74,17 +77,19 @@ async def on_message(message):
 async def on_message_edit(old_message, message):
     if message.author == client.user:
         return
-    if message.content.startswith('!incoming'):
+    if message.content.lower().startswith('!incoming'):
         await process(message)
-    if message.content.startswith('!addvillage'):
+    if message.content.lower().startswith('!addvillage'):
         await addvillage(message)
-    if message.content.startswith('!roster'):
+    if message.content.lower().startswith('!roster'):
         await list_players(message)
-    if message.content.startswith('!register'):
+    if message.content.lower().startswith('!register'):
         await register_player(message)
-    if message.content.startswith('!whois'):
+    if message.content.lower().startswith('!update'):
+        await update_player(message)
+    if message.content.lower().startswith('!whois'):
         await translate(message)
-    if (message.content.startswith('!help')):
+    if (message.content.lower().startswith('!help')):
         await help_msg(message)
 
 
@@ -148,17 +153,22 @@ async def translate(message):
         account = barcodes_to_names[account]
     await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
 
+
 def is_off(account):
     return 'off' in roster[account]['type'].lower()
+
 
 def is_hybrid(account):
     return 'hybrid' in roster[account]['type'].lower()
 
+
 def is_ghost(account):
     return 'ghost' in roster[account]['type'].lower()
 
+
 def is_def(account):
     return 'def' in roster[account]['type'].lower()
+
 
 async def list_players(message):
     offs = []
@@ -179,6 +189,32 @@ async def list_players(message):
     await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
     await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
     await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
+
+
+async def update_player(message):
+    content = message.content.split('\n')
+    if len(content) < 4:
+        await message.channel.send('syntax:')
+        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers')
+        return
+    barcode = content[0][content[0].find(' ')+1:]
+    account = content[1]
+    type = content[2]
+    players = content[3]
+    roster[account] = {}
+    roster[account]['barcode'] = barcode
+    roster[account]['type'] = type
+    roster[account]['players'] = players
+    json1 = json.dumps(roster)
+    file1 = open('data/roster.json', 'w+')
+    file1.write(json1)
+    barcodes_to_names[barcode] = account
+    json2 = json.dumps(barcodes_to_names)
+    file2 = open('data/barcodes_to_names.json', 'w+')
+    file2.write(json2)
+    print('updated:')
+    print(roster[account])
+    await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
 async def register_player(message):
