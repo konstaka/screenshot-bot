@@ -195,7 +195,7 @@ async def update_player(message):
     content = message.content.split('\n')
     if len(content) < 4:
         await message.channel.send('syntax:')
-        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers')
+        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers')
         return
     barcode = content[0][content[0].find(' ')+1:]
     account = content[1]
