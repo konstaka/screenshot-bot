@@ -155,7 +155,7 @@ async def translate(message):
     else:
         accounts = []
         for account_name in roster.keys():
-            if account_name.lower().startswith(search.lower() or search.lower() in roster[account_name]['players'].lower():
+            if account_name.lower().startswith(search.lower()) or search.lower() in roster[account_name]['players'].lower():
                 accounts.append(account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players'])
         await message.channel.send('\n'.join(accounts))
 
