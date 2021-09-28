@@ -148,12 +148,34 @@ async def translate(message):
         account = barcodes_to_names[account]
     await message.channel.send(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
 
+def is_off(account):
+    return 'off' in roster[account]['type'].lower()
+
+def is_hybrid(account):
+    return 'hybrid' in roster[account]['type'].lower()
+
+def is_def(account):
+    return 'def' in roster[account]['type'].lower()
 
 async def list_players(message):
-    printable_accs = []
+    offs = []
+    hybrids = []
+    defs = []
+    techs = []
     for account in roster.keys():
-        printable_accs.append(account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players'])
-    await message.channel.send('\n'.join(sorted(printable_accs)))
+        acc_string = account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players']
+        if is_off(account):
+            offs.append(acc_string)
+        else if is_hybrid(account):
+            hybrids.append(acc_string)
+        else if is_def(account):
+            defs.append(acc_string)
+        else
+            techs.append(acc_string)
+    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
+    await message.channel.send('🏹 HYBRID 🏹\n' + '\n'.join(sorted(hybrids)))
+    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
+    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
 
 
 async def register_player(message):
