@@ -216,7 +216,8 @@ async def update_player(message):
     roster[account]['type'] = type
     roster[account]['players'] = players
     old_account = barcodes_to_names[barcode]
-    delattr(roster, old_account)
+    if old_account in roster:
+        del roster[old_account]
     json1 = json.dumps(roster)
     file1 = open('data/roster.json', 'w+')
     file1.write(json1)
