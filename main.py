@@ -266,9 +266,12 @@ async def process(message):
     if (len(account_name) <= 1):
         print('no account provided')
         return
-    if account_name in roster.keys():
-        print('converting to barcode')
-        account_name = roster[account_name].barcode
+
+    for name_candidate in roster.keys():
+        if account_name.lower() == name_candidate.lower():
+            print('converting to barcode')
+            account_name = roster[account_name].barcode
+            break
 
     if len(message.attachments) <= 0:
         print('no image attached')
