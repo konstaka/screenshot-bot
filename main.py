@@ -148,7 +148,7 @@ def new_barcode():
 
 
 async def translate(message):
-    search = message.content[message.content.find(' ')+1:]
+    search = message.content[message.content.find(' ')+1:].strip()
     if search in barcodes_to_names.keys():
         search = barcodes_to_names[search]
         await message.channel.send(search + ' - ' + roster[search]['barcode'] + ' - ' + roster[search]['type'] + ': ' + roster[search]['players'])
@@ -428,6 +428,8 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         json_row['comment_text'] = comment_text
         attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
         attacker_hash = attacker_hash.replace('–', '-')
+        if attacker_hash not in ally_data.keys():
+            return ['attacking village not found'], []
         target_hash = json_row['target_x'] + ";" + json_row['target_y']
         target_hash = target_hash.replace('–', '-')
         channel_row = json_row['landing_time']\
