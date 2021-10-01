@@ -290,15 +290,18 @@ async def process(message):
         return
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
+
     channel_rows, json_rows = await parse_string_to_sheets_csv(
         message,
         account_name,
         comment_text,
         ocr_response.full_text_annotation.text
     )
+
     channel_response = '\n'.join(channel_rows)
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
+
     # await post_sheets(worksheet, json_rows)
     # await post_sheets(worksheet2, json_rows)
     # await post_sheets(worksheet3, json_rows)
@@ -360,6 +363,9 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         attacking_player = attacks[0]
         target_village = attacks[1]
 
+        if target_village not in village_data[account_name.strip().lower()].keys():
+            return ['target village not found'], []
+
         coords = lines.pop(0)
         while '(' not in coords and ')' not in coords:
             coords = lines.pop(0)
@@ -389,26 +395,25 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         if (datetime.now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
-        if target_village in village_data[account_name.strip().lower()].keys():
-            row = {
-                'landing_time': landing_date.strftime('%d.%m.%Y/') + landing_time.replace('.', ':'),
-                'target_name': account_name.strip(),
-                'target_x': village_data[account_name.strip().lower()][target_village]['x_coord'],
-                'target_y': village_data[account_name.strip().lower()][target_village]['y_coord'],
-                'attacking_player': attacking_player,
-                'attacker_x': attacker_x,
-                'attacker_y': attacker_y,
-            }
-            # print(row)
-            row_hash = row['landing_time']\
-                + ';' + row['target_x']\
-                + ';' + row['target_y']\
-                + ';' + row['attacker_x']\
-                + ';' + row['attacker_y']
-            if row_hash not in wave_counts:
-                wave_counts[row_hash] = 0
-                json_rows.append(row)
-            wave_counts[row_hash] = wave_counts[row_hash] + 1
+        row = {
+            'landing_time': landing_date.strftime('%d.%m.%Y/') + landing_time.replace('.', ':'),
+            'target_name': account_name.strip(),
+            'target_x': village_data[account_name.strip().lower()][target_village]['x_coord'],
+            'target_y': village_data[account_name.strip().lower()][target_village]['y_coord'],
+            'attacking_player': attacking_player,
+            'attacker_x': attacker_x,
+            'attacker_y': attacker_y,
+        }
+        # print(row)
+        row_hash = row['landing_time']\
+            + ';' + row['target_x']\
+            + ';' + row['target_y']\
+            + ';' + row['attacker_x']\
+            + ';' + row['attacker_y']
+        if row_hash not in wave_counts:
+            wave_counts[row_hash] = 0
+            json_rows.append(row)
+        wave_counts[row_hash] = wave_counts[row_hash] + 1
 
     # print(rows)
     # print(wave_counts)
