@@ -16,7 +16,7 @@ from datetime import timedelta
 
 load_dotenv()
 client = discord.Client()
-# vision_client = vision.ImageAnnotatorClient()
+vision_client = vision.ImageAnnotatorClient()
 # sheets = gspread.service_account(filename='private/sheets_service_account.json')
 # sheet = sheets.open(os.getenv('SHEET_NAME'))
 # worksheet = sheet.worksheet('Incomings')
@@ -264,7 +264,7 @@ async def process(message):
         account_name = content.split('\n')[0]
         comment_text = content.split('\n')[1]
     if (len(account_name) <= 1):
-        print('no account provided')
+        await message.channel.send('no account provided')
         return
 
     for name_candidate in roster.keys():
@@ -274,15 +274,15 @@ async def process(message):
             break
 
     if len(message.attachments) <= 0:
-        print('no image attached')
+        await message.channel.send('no image attached')
         return
     if message.attachments[0].size > 10000000:
-        print('image too big')
+        await message.channel.send('image too big')
         return
     img = await message.attachments[0].read()
     kind = filetype.guess(img)
     if not 'image' in kind.mime:
-        print('not an image')
+        await message.channel.send('not an image')
         return
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
