@@ -268,10 +268,14 @@ async def process(message):
         return
 
     for name_candidate in roster.keys():
-        if account_name.lower() == name_candidate.lower():
+        if account_name.strip().lower() == name_candidate.lower():
             print('converting to barcode')
             account_name = roster[account_name].barcode
             break
+
+    if account_name.strip().lower() not in village_data.keys():
+        await message.channel.send('account not found')
+        return
 
     if len(message.attachments) <= 0:
         await message.channel.send('no image attached')
@@ -315,10 +319,7 @@ def handle_image(account_name, url):
 
 async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_text):
     print(ocr_text)
-    if account_name.strip().lower() not in village_data.keys():
-        print('account not found')
-        return ['account not found']
-    # print(village_data[account_name.lower()])
+
     lines = list(filter(lambda x: x not in [
                  '?', 'Arrival', 'Troops'], ocr_text.split('\n')))
     print(lines)
