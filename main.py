@@ -158,6 +158,7 @@ async def translate(message):
             acc_string = account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players']
             if account_name.lower().startswith(search.lower()):
                 accounts.append(acc_string)
+                continue
             for player_name in roster[account_name]['players'].split(' '):
                  if player_name.lower().startswith(search.lower()):
                          accounts.append(acc_string)
