@@ -270,7 +270,7 @@ async def process(message):
     for name_candidate in roster.keys():
         if account_name.strip().lower() == name_candidate.lower():
             print('converting to barcode')
-            account_name = roster[account_name].barcode
+            account_name = roster[name_candidate].barcode
             break
 
     if account_name.strip().lower() not in village_data.keys():
