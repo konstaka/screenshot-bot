@@ -57,6 +57,9 @@ async def on_ready():
 async def on_message(message):
     if message.author == client.user:
         return
+    if message.guild.id not in os.getenv('ALLOWED_SERVERS').split(','):
+        if message.author.id !== os.getenv('OWNER'):
+            return
     if message.content.lower().startswith('!incoming'):
         await process(message)
     if message.content.lower().startswith('!addvillage'):
@@ -77,6 +80,9 @@ async def on_message(message):
 async def on_message_edit(old_message, message):
     if message.author == client.user:
         return
+    if message.guild.id not in os.getenv('ALLOWED_SERVERS').split(','):
+        if message.author.id !== os.getenv('OWNER'):
+            return
     if message.content.lower().startswith('!incoming'):
         await process(message)
     if message.content.lower().startswith('!addvillage'):
