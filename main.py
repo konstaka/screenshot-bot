@@ -58,7 +58,7 @@ async def on_message(message):
     if message.author == client.user:
         return
     if message.guild.id not in os.getenv('ALLOWED_SERVERS').split(','):
-        if message.author.id !== os.getenv('OWNER'):
+        if message.author.id != os.getenv('OWNER'):
             return
     if message.content.lower().startswith('!incoming'):
         await process(message)
