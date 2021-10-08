@@ -58,7 +58,7 @@ async def on_message(message):
     if message.author == client.user:
         return
     if str(message.author.id) != os.getenv('OWNER'):
-        if !message.guild or str(message.guild.id) not in os.getenv('ALLOWED_SERVERS').split(','):
+        if (not message.guild) or (str(message.guild.id) not in os.getenv('ALLOWED_SERVERS').split(',')):
             return
     if message.content.lower().startswith('!incoming'):
         await process(message)
@@ -81,7 +81,7 @@ async def on_message_edit(old_message, message):
     if message.author == client.user:
         return
     if str(message.author.id) != os.getenv('OWNER'):
-        if !message.guild or str(message.guild.id) not in os.getenv('ALLOWED_SERVERS').split(','):
+        if (not message.guild) or (str(message.guild.id) not in os.getenv('ALLOWED_SERVERS').split(',')):
             return
     if message.content.lower().startswith('!incoming'):
         await process(message)
