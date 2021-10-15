@@ -464,7 +464,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             + ' ' + json_row['attacking_player'] + '/[' + attacker_ally + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
             + ' ' + json_row['attacker_x']\
             + ' ' + json_row['attacker_y']\
-            + ' ' + json_row['target_name'].upper() + '/[' + attacker_ally + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
+            + ' ' + json_row['target_name'] + '/[' + ally_data[target_hash] + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
             + ' ' + json_row['comment_text']\
@@ -565,7 +565,7 @@ def json_to_sheet_values(json_row):
                '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
     row.append(json_row['attacker_x'].replace('-', '−'))
     row.append(json_row['attacker_y'].replace('-', '−'))
-    row.append(json_row['target_name'].upper() + ' [' + attacker_ally +
+    row.append(json_row['target_name'] + ' [' + ally_data[target_hash] +
                '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
     row.append(json_row['target_x'].replace('-', '−'))
     row.append(json_row['target_y'].replace('-', '−'))
