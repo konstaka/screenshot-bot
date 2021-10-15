@@ -454,16 +454,17 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         json_row['comment_text'] = comment_text
         attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
         attacker_hash = attacker_hash.replace('–', '-')
-        if attacker_hash not in ally_data.keys():
-            return ['attacking village not found'], []
+        attacker_ally = ''
+        if attacker_hash in ally_data.keys():
+            attacker_ally = ally_data[attacker_hash]
         target_hash = json_row['target_x'] + ";" + json_row['target_y']
         target_hash = target_hash.replace('–', '-')
         channel_row = json_row['landing_time']\
             + ' ' + '{}'.format(json_row['waves'])\
-            + ' ' + json_row['attacking_player'] + '/[' + ally_data[attacker_hash] + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
+            + ' ' + json_row['attacking_player'] + '/[' + attacker_ally + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
             + ' ' + json_row['attacker_x']\
             + ' ' + json_row['attacker_y']\
-            + ' ' + json_row['target_name'].upper() + '/[' + ally_data[target_hash] + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
+            + ' ' + json_row['target_name'].upper() + '/[' + attacker_ally + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
             + ' ' + json_row['comment_text']\
@@ -552,16 +553,19 @@ def json_to_sheet_values(json_row):
     row = []
     attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
     attacker_hash = attacker_hash.replace('–', '-')
+    attacker_ally = ''
+    if attacker_hash in ally_data.keys():
+        attacker_ally = ally_data[attacker_hash]
     target_hash = json_row['target_x'] + ";" + json_row['target_y']
     target_hash = target_hash.replace('–', '-')
     row.append(datetime.strptime(
         json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
     row.append(json_row['waves'])
-    row.append(json_row['attacking_player'] + ' [' + ally_data[attacker_hash] +
+    row.append(json_row['attacking_player'] + ' [' + attacker_ally +
                '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
     row.append(json_row['attacker_x'].replace('-', '−'))
     row.append(json_row['attacker_y'].replace('-', '−'))
-    row.append(json_row['target_name'].upper() + ' [' + ally_data[target_hash] +
+    row.append(json_row['target_name'].upper() + ' [' + attacker_ally +
                '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
     row.append(json_row['target_x'].replace('-', '−'))
     row.append(json_row['target_y'].replace('-', '−'))
