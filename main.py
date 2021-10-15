@@ -76,8 +76,11 @@ async def on_message(message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if str(message.author.id) == os.getenv('OWNER') and message.content.lower().startswith('!update'):
-        map_sql.update()
+    if message.content.lower().startswith('!update'):
+        if str(message.author.id) == os.getenv('OWNER'):
+            map_sql.update()
+        else:
+            await message.channel.send('who tf are you')
 
 
 @client.event
@@ -101,8 +104,11 @@ async def on_message_edit(old_message, message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if str(message.author.id) == os.getenv('OWNER') and message.content.lower().startswith('!update'):
-        map_sql.update()
+    if message.content.lower().startswith('!update'):
+        if str(message.author.id) == os.getenv('OWNER'):
+            map_sql.update()
+        else:
+            await message.channel.send('who tf are you')
 
 
 @client.event
