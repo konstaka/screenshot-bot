@@ -14,6 +14,8 @@ from datetime import date
 from datetime import datetime
 from datetime import timedelta
 
+import map_sql
+
 load_dotenv()
 client = discord.Client()
 vision_client = vision.ImageAnnotatorClient()
@@ -74,6 +76,8 @@ async def on_message(message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if str(message.author.id) == os.getenv('OWNER') and message.content.lower().startswith('!update'):
+        map_sql.update()
 
 
 @client.event
@@ -97,6 +101,8 @@ async def on_message_edit(old_message, message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if str(message.author.id) == os.getenv('OWNER') and message.content.lower().startswith('!update'):
+        map_sql.update()
 
 
 @client.event
@@ -161,13 +167,16 @@ async def translate(message):
     else:
         accounts = []
         for account_name in roster.keys():
-            acc_string = account_name + ' - ' + roster[account_name]['barcode'] + ' - ' + roster[account_name]['type'] + ': ' + roster[account_name]['players']
+            acc_string = account_name + ' - ' + \
+                roster[account_name]['barcode'] + ' - ' + \
+                roster[account_name]['type'] + ': ' + \
+                roster[account_name]['players']
             if account_name.lower().startswith(search.lower()):
                 accounts.append(acc_string)
                 continue
             for player_name in roster[account_name]['players'].split(' '):
-                 if player_name.lower().startswith(search.lower()):
-                         accounts.append(acc_string)
+                if player_name.lower().startswith(search.lower()):
+                    accounts.append(acc_string)
         await message.channel.send('\n'.join(accounts))
 
 
@@ -193,7 +202,9 @@ async def list_players(message):
     defs = []
     techs = []
     for account in roster.keys():
-        acc_string = account + ' - ' + roster[account]['barcode'] + ' - ' + roster[account]['type'] + ': ' + roster[account]['players']
+        acc_string = account + ' - ' + \
+            roster[account]['barcode'] + ' - ' + \
+            roster[account]['type'] + ': ' + roster[account]['players']
         if is_off(account):
             offs.append(acc_string)
         elif is_hybrid(account) or is_ghost(account):
