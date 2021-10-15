@@ -282,6 +282,10 @@ async def register_player(message):
     await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
+def time_now():
+    return datetime.now() + timedelta(hours=1)
+
+
 async def process(message):
     content = message.content[message.content.find(' ')+1:]
     account_name = content
@@ -418,7 +422,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         while travel_hours >= 24:
             landing_date = landing_date + timedelta(days=1)
             travel_hours = travel_hours - 24
-        if (datetime.now() - landing_time_obj).total_seconds() > 0:
+        if (time_now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
         row = {
@@ -468,7 +472,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             + ' ' + json_row['target_x']\
             + ' ' + json_row['target_y']\
             + ' ' + json_row['comment_text']\
-            + ' ' + datetime.now().strftime('%d.%m.%Y/%H:%M')
+            + ' ' + time_now().strftime('%d.%m.%Y/%H:%M')
         print(channel_row)
         channel_rows.append(channel_row)
 
@@ -570,7 +574,7 @@ def json_to_sheet_values(json_row):
     row.append(json_row['target_x'].replace('-', '−'))
     row.append(json_row['target_y'].replace('-', '−'))
     row.append(json_row['comment_text'])
-    row.append(datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
+    row.append(time_now().strftime('%Y-%m-%d %H.%M.%S'))
     return row
 
 
