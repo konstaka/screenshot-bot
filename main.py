@@ -76,7 +76,7 @@ async def on_message(message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if message.content.lower().startswith('!update_map'):
+    if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
             await message.channel.send('updated')
@@ -105,7 +105,7 @@ async def on_message_edit(old_message, message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if message.content.lower().startswith('!update_map'):
+    if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
             await message.channel.send('updated')
