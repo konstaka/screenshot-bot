@@ -268,10 +268,10 @@ async def closest(message):
         else:
             techs.append(acc_string)
 
-    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
-    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
-    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
-    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
+    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(offs))
+    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(hybrids))
+    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(defs))
+    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(techs))
 
 
 async def update_player(message):
