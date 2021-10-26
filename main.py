@@ -578,4 +578,11 @@ def json_to_sheet_values(json_row):
     return row
 
 
+def distance(x1, y1, x2, y2, width = 801):
+    distX = math.max(math.abs(x1 - x2), width - math.abs(x1 - x2))
+    distY = math.max(math.abs(y1 - y2), width - math.abs(y1 - y2))
+    dist = math.sqrt(distX**2 + distY**2)
+    return dist
+
+
 client.run(os.getenv('DISCORD_TOKEN'))
