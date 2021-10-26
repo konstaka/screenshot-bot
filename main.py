@@ -276,7 +276,7 @@ async def closest(message):
 
 async def update_player(message):
     content = message.content.split('\n')
-    if len(content) < 4:
+    if len(content) < 5:
         await message.channel.send('syntax:')
         await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers\ncapitalX capitalY (-25 -37)')
         return
@@ -310,7 +310,7 @@ async def update_player(message):
 
 async def register_player(message):
     content = message.content.split('\n')
-    if len(content) < 3:
+    if len(content) < 4:
         await message.channel.send('syntax:')
         await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers\ncapitalX capitalY (-25 -37)')
         return
