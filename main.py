@@ -76,6 +76,8 @@ async def on_message(message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if (message.content.lower().startswith('!closest')):
+        await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -105,6 +107,8 @@ async def on_message_edit(old_message, message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if (message.content.lower().startswith('!closest')):
+        await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -221,6 +225,49 @@ async def list_players(message):
             defs.append(acc_string)
         else:
             techs.append(acc_string)
+    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
+    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
+    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
+    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
+
+
+async def closest(message):
+    content = message.content.split(' ')
+    if len(content) != 3:
+        await message.channel.send('syntax:')
+        await message.channel.send('!closest x y')
+        return
+
+    x1 = int(content[1])
+    y1 = int(content[2])
+
+    def sortByDistance(key):
+        capital = roster[key]['capital']
+        return distance(x1, y1, capital['x'], capital['y'])
+
+    sortedRoster = roster.copy().keys().sort(key=sortByDistance)
+
+    offs = []
+    hybrids = []
+    defs = []
+    techs = []
+
+    for account in sortedRoster:
+        x2 = roster[account]['capital']['x']
+        y2 = roster[account]['capital']['y']
+        dist = distance(x1, y1, x2, y2)
+        acc_string = 'Distance (' + str(x2) + '|' + str(y2) + '): ' + "{:.1f}".format(dist) + ' - ' + account + ' - ' + \
+            roster[account]['barcode'] + ' - ' + \
+            roster[account]['type'] + ': ' + roster[account]['players']
+        if is_off(account):
+            offs.append(acc_string)
+        elif is_hybrid(account) or is_ghost(account):
+            hybrids.append(acc_string)
+        elif is_def(account):
+            defs.append(acc_string)
+        else:
+            techs.append(acc_string)
+
     await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
     await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
     await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
