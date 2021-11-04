@@ -76,6 +76,8 @@ async def on_message(message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if (message.content.lower().startswith('!closest')):
+        await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -105,6 +107,8 @@ async def on_message_edit(old_message, message):
         await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
+    if (message.content.lower().startswith('!closest')):
+        await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -227,49 +231,110 @@ async def list_players(message):
     await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
 
 
+async def closest(message):
+    content = message.content.split(' ')
+    if len(content) != 3:
+        await message.channel.send('syntax:')
+        await message.channel.send('!closest x y')
+        return
+
+    x1 = int(content[1])
+    y1 = int(content[2])
+
+    def sortByDistance(key):
+        if 'capital' in roster[key].keys():
+            capital = roster[key]['capital']
+        else:
+            capital = {'x': 0, 'y': 0}
+        return distance(x1, y1, capital['x'], capital['y'])
+
+    sortedRoster = sorted(roster.copy().keys(), key=sortByDistance)
+
+    offs = []
+    hybrids = []
+    defs = []
+    techs = []
+
+    for account in sortedRoster:
+        if 'capital' in roster[account].keys():
+            x2 = roster[account]['capital']['x']
+            y2 = roster[account]['capital']['y']
+        else:
+            x2 = 0
+            y2 = 0
+        dist = distance(x1, y1, x2, y2)
+        acc_string = 'Distance (' + str(x2) + '|' + str(y2) + '): ' + "{:.1f}".format(dist) + ' - ' + account + ' - ' + \
+            roster[account]['barcode'] + ' - ' + \
+            roster[account]['type'] + ': ' + roster[account]['players']
+        if is_off(account):
+            offs.append(acc_string)
+        elif is_hybrid(account) or is_ghost(account):
+            hybrids.append(acc_string)
+        elif is_def(account):
+            defs.append(acc_string)
+        else:
+            techs.append(acc_string)
+
+    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(offs))
+    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(hybrids))
+    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(defs))
+    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(techs))
+
+
 async def update_player(message):
     content = message.content.split('\n')
-    if len(content) < 4:
+    if len(content) < 5:
         await message.channel.send('syntax:')
-        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers')
+        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers\ncapitalX capitalY (-25 -37)')
         return
     barcode = content[0][content[0].find(' ')+1:]
-    account = content[1]
+    account_name = content[1]
     type = content[2]
     players = content[3]
-    roster[account] = {}
-    roster[account]['barcode'] = barcode
-    roster[account]['type'] = type
-    roster[account]['players'] = players
-    old_account = barcodes_to_names[barcode]
-    if old_account in roster:
-        del roster[old_account]
+    capital = content[4].split(' ')
+    new_account = {}
+    new_account['barcode'] = barcode
+    new_account['type'] = type
+    new_account['players'] = players
+    new_account['capital'] = {
+        'x': int(capital[0]),
+        'y': int(capital[1])
+    }
+    old_name = barcodes_to_names[barcode]
+    if old_name in roster:
+        del roster[old_name]
+    roster[account_name] = new_account
     json1 = json.dumps(roster)
     file1 = open('data/roster.json', 'w+')
     file1.write(json1)
-    barcodes_to_names[barcode] = account
+    barcodes_to_names[barcode] = account_name
     json2 = json.dumps(barcodes_to_names)
     file2 = open('data/barcodes_to_names.json', 'w+')
     file2.write(json2)
     print('updated:')
-    print(roster[account])
-    await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
+    print(roster[account_name])
+    await message.channel.send(account_name + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
 async def register_player(message):
     content = message.content.split('\n')
-    if len(content) < 3:
+    if len(content) < 4:
         await message.channel.send('syntax:')
-        await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers')
+        await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers\ncapitalX capitalY (-25 -37)')
         return
     account = content[0][content[0].find(' ')+1:]
     type = content[1]
     players = content[2]
+    capital = content[3].split(' ')
     barcode = new_barcode()
     roster[account] = {}
     roster[account]['barcode'] = barcode
     roster[account]['type'] = type
     roster[account]['players'] = players
+    roster[account]['capital'] = {
+        'x': int(capital[0]),
+        'y': int(capital[1])
+    }
     json1 = json.dumps(roster)
     file1 = open('data/roster.json', 'w+')
     file1.write(json1)
@@ -576,6 +641,13 @@ def json_to_sheet_values(json_row):
     row.append(json_row['comment_text'])
     row.append(time_now().strftime('%Y-%m-%d %H.%M.%S'))
     return row
+
+
+def distance(x1, y1, x2, y2, width=401):
+    distX = min(abs(x1 - x2), width - abs(x1 - x2))
+    distY = min(abs(y1 - y2), width - abs(y1 - y2))
+    dist = math.sqrt(distX**2 + distY**2)
+    return dist
 
 
 client.run(os.getenv('DISCORD_TOKEN'))
