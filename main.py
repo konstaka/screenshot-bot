@@ -242,10 +242,13 @@ async def closest(message):
     y1 = int(content[2])
 
     def sortByDistance(key):
-        capital = roster[key]['capital']
+        if 'capital' in roster[key].keys():
+            capital = roster[key]['capital']
+        else:
+            capital = {'x': 0, 'y': 0}
         return distance(x1, y1, capital['x'], capital['y'])
 
-    sortedRoster = roster.copy().keys().sort(key=sortByDistance)
+    sortedRoster = sorted(roster.copy().keys(), key=sortByDistance)
 
     offs = []
     hybrids = []
@@ -253,8 +256,12 @@ async def closest(message):
     techs = []
 
     for account in sortedRoster:
-        x2 = roster[account]['capital']['x']
-        y2 = roster[account]['capital']['y']
+        if 'capital' in roster[account].keys():
+            x2 = roster[account]['capital']['x']
+            y2 = roster[account]['capital']['y']
+        else:
+            x2 = 0
+            y2 = 0
         dist = distance(x1, y1, x2, y2)
         acc_string = 'Distance (' + str(x2) + '|' + str(y2) + '): ' + "{:.1f}".format(dist) + ' - ' + account + ' - ' + \
             roster[account]['barcode'] + ' - ' + \
@@ -635,9 +642,9 @@ def json_to_sheet_values(json_row):
     return row
 
 
-def distance(x1, y1, x2, y2, width = 801):
-    distX = math.max(math.abs(x1 - x2), width - math.abs(x1 - x2))
-    distY = math.max(math.abs(y1 - y2), width - math.abs(y1 - y2))
+def distance(x1, y1, x2, y2, width=401):
+    distX = min(abs(x1 - x2), width - abs(x1 - x2))
+    distY = min(abs(y1 - y2), width - abs(y1 - y2))
     dist = math.sqrt(distX**2 + distY**2)
     return dist
 
