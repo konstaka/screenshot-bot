@@ -47,6 +47,7 @@ async def help_msg(message):
     !update - edit player data\n\
     !whois <name> - check a name or a barcode\n\
     !roster - display the whole alliance\n\
+    !closest - display the whole alliance, sorted by capital distance from a given square\n\
     !incoming, !addvillage - defcoord commands, ask for explanation')
 
 
