@@ -288,31 +288,32 @@ async def update_player(message):
         await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers\ncapitalX capitalY (-25 -37)')
         return
     barcode = content[0][content[0].find(' ')+1:]
-    account = content[1]
+    account_name = content[1]
     type = content[2]
     players = content[3]
     capital = content[4].split(' ')
-    roster[account] = {}
-    roster[account]['barcode'] = barcode
-    roster[account]['type'] = type
-    roster[account]['players'] = players
-    roster[account]['capital'] = {
+    new_account = {}
+    new_account['barcode'] = barcode
+    new_account['type'] = type
+    new_account['players'] = players
+    new_account['capital'] = {
         'x': int(capital[0]),
         'y': int(capital[1])
     }
-    old_account = barcodes_to_names[barcode]
-    if old_account in roster:
-        del roster[old_account]
+    old_name = barcodes_to_names[barcode]
+    if old_name in roster:
+        del roster[old_name]
+    roster[account_name] = new_account
     json1 = json.dumps(roster)
     file1 = open('data/roster.json', 'w+')
     file1.write(json1)
-    barcodes_to_names[barcode] = account
+    barcodes_to_names[barcode] = account_name
     json2 = json.dumps(barcodes_to_names)
     file2 = open('data/barcodes_to_names.json', 'w+')
     file2.write(json2)
     print('updated:')
-    print(roster[account])
-    await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
+    print(roster[account_name])
+    await message.channel.send(account_name + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
 async def register_player(message):
