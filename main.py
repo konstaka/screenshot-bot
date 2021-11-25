@@ -480,12 +480,12 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             travel_hours_in = lines.pop(0)
         travel_hours_in = travel_hours_in.split(':')[0]
         travel_hours = int(travel_hours_in.split('in')[1].strip())
-        landing_date = date.today()
+        landing_date = date.today().replace(tzinfo=tz.gettz(os.getenv("ST_TIMEZONE")))
         landing_time = lines.pop(0).split('at')[1].strip()
         landing_time_obj = datetime.strptime(
             landing_date.strftime(
                 '%d.%m.%Y ') + landing_time.replace('.', ':'), '%d.%m.%Y %H:%M:%S'
-        )
+        ).replace(tzinfo=tz.gettz(os.getenv("ST_TIMEZONE")))
         while travel_hours >= 24:
             landing_date = landing_date + timedelta(days=1)
             travel_hours = travel_hours - 24
