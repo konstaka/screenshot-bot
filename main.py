@@ -13,6 +13,7 @@ from google.cloud import vision
 from datetime import date
 from datetime import datetime
 from datetime import timedelta
+from dateutil import tz
 
 import map_sql
 
@@ -48,8 +49,8 @@ async def help_msg(message):
     !whois <name> - check a name or a barcode\n\
     !roster - display the whole alliance\n\
     !closest - display the whole alliance, sorted by capital distance from a given square\n\
-    !incoming, !addvillage - defcoord commands, ask for explanation')
-
+    !incoming, !addvillage - defcoord commands, ask for explanation\n\
+    !map_update - try me')
 
 @client.event
 async def on_ready():
@@ -349,7 +350,7 @@ async def register_player(message):
 
 
 def time_now():
-    return datetime.now() + timedelta(hours=1)
+    return datetime.now(tz=tz.gettz(os.getenv("ST_TIMEZONE")))
 
 
 async def process(message):
