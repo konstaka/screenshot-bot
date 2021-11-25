@@ -25,11 +25,17 @@ def update():
             }
             village_hash = first_numbers[1] + ";" + first_numbers[2]
             ally_data[village_hash.replace('–', '-')] = rest[5]
-    js = json.dumps(village_data)
-    file = open('data/village_data.json', 'w+')
+    js = json.dumps(village_data, ensure_ascii=False)
+    file = open('data/village_data.json', 'w+', encoding='utf8')
     file.write(js)
     file.close()
-    allys = json.dumps(ally_data)
-    file = open('data/ally_data.json', 'w+')
+    allys = json.dumps(ally_data, ensure_ascii=False)
+    file = open('data/ally_data.json', 'w+', encoding='utf8')
     file.write(allys)
     file.close()
+
+def main():
+    update()
+
+if __name__ == "__main__":
+    main()
