@@ -20,9 +20,9 @@ import map_sql
 load_dotenv()
 client = discord.Client()
 vision_client = vision.ImageAnnotatorClient()
-# sheets = gspread.service_account(filename='private/sheets_service_account.json')
-# sheet = sheets.open(os.getenv('SHEET_NAME'))
-# worksheet = sheet.worksheet('Incomings')
+sheets = gspread.service_account(filename='private/sheets_service_account.json')
+sheet = sheets.open(os.getenv('SHEET_NAME'))
+worksheet = sheet.worksheet(os.getenv('TAB_NAME'))
 # sheet2 = sheets.open(os.getenv('SHEET2_NAME'))
 # worksheet2 = sheet2.worksheet('Paste IKEA')
 # sheet3 = sheets.open(os.getenv('SHEET3_NAME'))
@@ -399,7 +399,7 @@ async def process(message):
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
 
-    # await post_sheets(worksheet, json_rows)
+    await post_sheets(worksheet, json_rows)
     # await post_sheets(worksheet2, json_rows)
     # await post_sheets(worksheet3, json_rows)
 
