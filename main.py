@@ -492,9 +492,13 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         if (time_now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
+        displayed_name = account_name.strip()
+        if displayed_name in barcodes_to_names.keys():
+            displayed_name = barcodes_to_names[displayed_name]
+
         row = {
             'landing_time': landing_date.strftime('%d.%m.%Y/') + landing_time.replace('.', ':'),
-            'target_name': account_name.strip(),
+            'target_name': displayed_name,
             'target_x': village_data[account_name.strip().lower()][target_village]['x_coord'],
             'target_y': village_data[account_name.strip().lower()][target_village]['y_coord'],
             'attacking_player': attacking_player,
