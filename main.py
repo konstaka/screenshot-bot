@@ -70,8 +70,8 @@ async def on_message(message):
         await addvillage(message)
     if message.content.lower().startswith('!roster'):
         await list_players(message)
-    if message.content.lower().startswith('!register'):
-        await register_player(message)
+    # if message.content.lower().startswith('!register'):
+    #     await register_player(message)
     if message.content.lower().startswith('!update'):
         await update_player(message)
     if message.content.lower().startswith('!whois'):
@@ -101,8 +101,8 @@ async def on_message_edit(old_message, message):
         await addvillage(message)
     if message.content.lower().startswith('!roster'):
         await list_players(message)
-    if message.content.lower().startswith('!register'):
-        await register_player(message)
+    # if message.content.lower().startswith('!register'):
+    #     await register_player(message)
     if message.content.lower().startswith('!update'):
         await update_player(message)
     if message.content.lower().startswith('!whois'):
