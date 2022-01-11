@@ -25,7 +25,7 @@ ki, Fisti"}, "Riku": {"barcode": "llIIllllIllIIl", "type": "Roman Off", "players
 rs": "Moxxi & Tapsa"}, "apinat": {"barcode": "lIlIIIllIIIIIl ", "type": "Teuton Def ", "players": "Jadsku, Naiminen, Epa"}, "Karpaasi": {"barcode": "llIllllllIIIIl", "type": "Teuton Scout
 ", "players": "Karpaasi"}, "Ganymedes": {"barcode": "lIIlIIllIIllIl", "type": "Gaul def", "players": "K\u00e4mmis, Metsamies"}}`
 
-fs.writeFileSync("data/roster.json", roster.replace(/\n/g, ""))
+// fs.writeFileSync("data/roster.json", roster.replace(/\n/g, ""))
 
 const barcodes = `{"llIIllllIllIIl": "Rikuonhomo ", "llIIIllllIIIIl": "Osiris", "lIlllllllllIll": "Hyppytyynytyydytys", "lIllllllIIIlIl": "Chaos Crew", "llIlIIllIIlIll": "Cerb", "llIlIllllIllIl": "PAX", "l
 lIIIllllllIll": "Bad Noodle", "lIIlllllIIIlIl": "FuzzyMak", "llIlIIllIlIlll": "Tigereye", "llllIlllIIllIl": "Rick Sanchez", "lIlIIIlllIIIIl": "Ducklings", "lllllIlllIIlll": "Teris", "lIll
@@ -35,4 +35,11 @@ llIIIlll": "GG", "lllllIllllllll": "Buu", "lllIlIllIlIIll": "Good Noodle", "lIIl
 ", "lllIlllllIlIll": "Sofie_er_dejlig", "llIIlllllIIlll": "Beaner", "lIlIIIllIIIIIl": "Jadsku", "llllIIllIIlIll": "J\u00f6nssi", "lIIlIlllIlIIIl": "Pippin", "lllllIllllIlIl": "Thomasoak",
  "lIIIIIllIIllIl": "Fearz", "llllIllllIIlIl": "Svein", "lIlIIIlllIllll": "Dumbo", "lIIlIlllIllIIl": "Veritas", "lllIIIlllIllIl": "John F. Kennedy", "lIIlIIllIIllIl": "Ganymedes"}`
 
-fs.writeFileSync("data/barcodes_to_names.json", barcodes.replace(/\n/g, ""))
+// fs.writeFileSync("data/barcodes_to_names.json", barcodes.replace(/\n/g, ""))
+
+const mapSql = JSON.parse(fs.readFileSync("data/village_data.json"))
+for (const player of Object.keys(mapSql)) {
+  if (player === "lIIlIlllIllIIl".toLowerCase()) {
+    console.log(mapSql[player])
+  }
+}
