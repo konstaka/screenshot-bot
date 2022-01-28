@@ -27,7 +27,7 @@ Object.keys(capitalsPerAlliance).forEach(allianceName => {
     "",
     ...capitalsPerAlliance[allianceName].map(
       capital =>
-        `=HYPERLINK("${process.env.SERVER_URL}/position_details.php?x=${capital.xCoord}&y=${capital.yCoord}"; "${capital.playerName}")`
+        `=HYPERLINK("${process.env.SERVER_URL}/position_details.php?x=${capital.xCoord}&y=${capital.yCoord}"; "${capital.playerName}")\tCap\t${capital.xCoord}\t${capital.yCoord}`
     )
   ];
   fs.writeFileSync(`./data/${allianceName}.txt`, list.join("\n"));
