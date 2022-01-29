@@ -1,4 +1,4 @@
-const fs = require("fs")
+const fs = require('fs')
 
 const roster = `{"Rikuonhomo ": {"barcode": "llIIllllIllIIl", "type": "Roman Off", "players": "AFK, Havocc, Lyks, Karppi"}, "Osiris": {"barcode": "llIIIllllIIIIl", "type": "Roman Def", "players": "A Mush
 room & Packie"}, "Hyppytyynytyydytys": {"barcode": "lIlllllllllIll", "type": "Teuton Scout/Off", "players": "Moxxi & Tapsa"}, "Chaos Crew": {"barcode": "lIllllllIIIlIl", "type": "Roman Sc
@@ -37,9 +37,9 @@ llIIIlll": "GG", "lllllIllllllll": "Buu", "lllIlIllIlIIll": "Good Noodle", "lIIl
 
 // fs.writeFileSync("data/barcodes_to_names.json", barcodes.replace(/\n/g, ""))
 
-const mapSql = JSON.parse(fs.readFileSync("data/village_data.json"))
+const mapSql = JSON.parse(fs.readFileSync('data/village_data.json'))
 for (const player of Object.keys(mapSql)) {
-  if (player === "lIIlIlllIllIIl".toLowerCase()) {
+  if (player === 'lIIlIlllIllIIl'.toLowerCase()) {
     console.log(mapSql[player])
   }
 }
