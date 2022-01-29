@@ -40,7 +40,7 @@ Object.keys(offsPerAlliance).forEach(allianceName => {
     '',
     ...offsPerAlliance[allianceName].map(
       off =>
-        `=HYPERLINK("${process.env.SERVER_URL}/position_details.php?x=${off.xCoord}&y=${off.yCoord}"; "${off.playerName}")\tOff\t${off.xCoord}\t${off.yCoord}\t15.00.00\t\t${off.notes}`
+        `=HYPERLINK("${process.env.SERVER_URL}/position_details.php?x=${off.xCoord}&y=${off.yCoord}"; "${off.playerName}")\tOff\t${off.xCoord}\t${off.yCoord}\t15.00.00\t\t\t${off.notes}`
     ),
   ]
   fs.writeFileSync(`./data/${allianceName}_offs.txt`, list.join('\n'))
