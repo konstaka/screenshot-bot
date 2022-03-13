@@ -4,7 +4,7 @@ const { parseMapSqlToVillages } = require('./ops_tools')
 
 dotenv.config()
 
-const targetedAlliances = ['NGHTY', 'OuT', 'ILUSO', 'OXI']
+const targetedAlliances = process.argv.slice(2)
 
 const villages = parseMapSqlToVillages()
 
