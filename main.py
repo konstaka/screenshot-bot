@@ -18,7 +18,9 @@ from dateutil import tz
 import map_sql
 
 load_dotenv()
-client = discord.Client()
+intents = discord.Intents.default()
+intents.message_content = True
+client = discord.Client(intents=intents)
 vision_client = vision.ImageAnnotatorClient()
 sheets = gspread.service_account(filename='private/sheets_service_account.json')
 sheet = sheets.open(os.getenv('SHEET_NAME'))
