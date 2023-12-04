@@ -4,7 +4,7 @@ import io
 import filetype
 import requests
 import json
-import gspread
+# import gspread
 import random
 import math
 
@@ -22,9 +22,9 @@ intents = discord.Intents.default()
 intents.message_content = True
 client = discord.Client(intents=intents)
 vision_client = vision.ImageAnnotatorClient()
-sheets = gspread.service_account(filename='private/sheets_service_account.json')
-sheet = sheets.open(os.getenv('SHEET_NAME'))
-worksheet = sheet.worksheet(os.getenv('TAB_NAME'))
+# sheets = gspread.service_account(filename='private/sheets_service_account.json')
+# sheet = sheets.open(os.getenv('SHEET_NAME'))
+# worksheet = sheet.worksheet(os.getenv('TAB_NAME'))
 # sheet2 = sheets.open(os.getenv('SHEET2_NAME'))
 # worksheet2 = sheet2.worksheet('Paste IKEA')
 # sheet3 = sheets.open(os.getenv('SHEET3_NAME'))
@@ -36,11 +36,11 @@ village_data = json.load(file)
 allyfile = open('data/ally_data.json')
 ally_data = json.load(allyfile)
 
-roster_file = open('data/roster.json')
-roster = json.load(roster_file)
+# roster_file = open('data/roster.json')
+# roster = json.load(roster_file)
 
-barcodes_to_names_file = open('data/barcodes_to_names.json')
-barcodes_to_names = json.load(barcodes_to_names_file)
+# barcodes_to_names_file = open('data/barcodes_to_names.json')
+# barcodes_to_names = json.load(barcodes_to_names_file)
 
 
 async def help_msg(message):
@@ -70,18 +70,18 @@ async def on_message(message):
         await process(message)
     if message.content.lower().startswith('!addvillage'):
         await addvillage(message)
-    if message.content.lower().startswith('!roster'):
-        await list_players(message)
+    # if message.content.lower().startswith('!roster'):
+    #     await list_players(message)
     # if message.content.lower().startswith('!register'):
     #     await register_player(message)
-    if message.content.lower().startswith('!update'):
-        await update_player(message)
-    if message.content.lower().startswith('!whois'):
-        await translate(message)
+    # if message.content.lower().startswith('!update'):
+    #     await update_player(message)
+    # if message.content.lower().startswith('!whois'):
+    #     await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if (message.content.lower().startswith('!closest')):
-        await closest(message)
+    # if (message.content.lower().startswith('!closest')):
+    #     await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -101,18 +101,18 @@ async def on_message_edit(old_message, message):
         await process(message)
     if message.content.lower().startswith('!addvillage'):
         await addvillage(message)
-    if message.content.lower().startswith('!roster'):
-        await list_players(message)
+    # if message.content.lower().startswith('!roster'):
+    #     await list_players(message)
     # if message.content.lower().startswith('!register'):
     #     await register_player(message)
-    if message.content.lower().startswith('!update'):
-        await update_player(message)
-    if message.content.lower().startswith('!whois'):
-        await translate(message)
+    # if message.content.lower().startswith('!update'):
+    #     await update_player(message)
+    # if message.content.lower().startswith('!whois'):
+    #     await translate(message)
     if (message.content.lower().startswith('!help')):
         await help_msg(message)
-    if (message.content.lower().startswith('!closest')):
-        await closest(message)
+    # if (message.content.lower().startswith('!closest')):
+    #     await closest(message)
     if message.content.lower().startswith('!map_update'):
         if str(message.author.id) == os.getenv('OWNER'):
             map_sql.update()
@@ -150,205 +150,205 @@ async def on_reaction_add(reaction, user):
         await reaction.message.add_reaction('🆘')
 
 
-def random_n_chars(n):
-    chars = ''
-    for m in range(n):
-        num = random.randint(100000, 199999)
-        if num % 2 == 0:
-            chars += 'l'
-        else:
-            chars += 'I'
-    return chars
+# def random_n_chars(n):
+#     chars = ''
+#     for m in range(n):
+#         num = random.randint(100000, 199999)
+#         if num % 2 == 0:
+#             chars += 'l'
+#         else:
+#             chars += 'I'
+#     return chars
 
 
-def new_barcode():
-    barcode = ''
-    timeout_counter = 0
-    while True:
-        timeout_counter += 1
-        barcode = 'l{}l'.format(random_n_chars(5)) + \
-            'l{}l'.format(random_n_chars(5))
-        if barcode not in barcodes_to_names.keys():
-            break
-        if timeout_counter == 1024:
-            break
-    return barcode
+# def new_barcode():
+#     barcode = ''
+#     timeout_counter = 0
+#     while True:
+#         timeout_counter += 1
+#         barcode = 'l{}l'.format(random_n_chars(5)) + \
+#             'l{}l'.format(random_n_chars(5))
+#         if barcode not in barcodes_to_names.keys():
+#             break
+#         if timeout_counter == 1024:
+#             break
+#     return barcode
 
 
-async def translate(message):
-    search = message.content[message.content.find(' ')+1:].strip()
-    if search in barcodes_to_names.keys():
-        search = barcodes_to_names[search]
-        await message.channel.send(search + ' - ' + roster[search]['barcode'] + ' - ' + roster[search]['type'] + ': ' + roster[search]['players'])
-    else:
-        accounts = []
-        for account_name in roster.keys():
-            acc_string = account_name + ' - ' + \
-                roster[account_name]['barcode'] + ' - ' + \
-                roster[account_name]['type'] + ': ' + \
-                roster[account_name]['players']
-            if account_name.lower().startswith(search.lower()):
-                accounts.append(acc_string)
-                continue
-            for player_name in roster[account_name]['players'].split(' '):
-                if player_name.lower().startswith(search.lower()):
-                    accounts.append(acc_string)
-        await message.channel.send('\n'.join(accounts))
+# async def translate(message):
+#     search = message.content[message.content.find(' ')+1:].strip()
+#     if search in barcodes_to_names.keys():
+#         search = barcodes_to_names[search]
+#         await message.channel.send(search + ' - ' + roster[search]['barcode'] + ' - ' + roster[search]['type'] + ': ' + roster[search]['players'])
+#     else:
+#         accounts = []
+#         for account_name in roster.keys():
+#             acc_string = account_name + ' - ' + \
+#                 roster[account_name]['barcode'] + ' - ' + \
+#                 roster[account_name]['type'] + ': ' + \
+#                 roster[account_name]['players']
+#             if account_name.lower().startswith(search.lower()):
+#                 accounts.append(acc_string)
+#                 continue
+#             for player_name in roster[account_name]['players'].split(' '):
+#                 if player_name.lower().startswith(search.lower()):
+#                     accounts.append(acc_string)
+#         await message.channel.send('\n'.join(accounts))
 
 
-def is_off(account):
-    return 'off' in roster[account]['type'].lower()
+# def is_off(account):
+#     return 'off' in roster[account]['type'].lower()
 
 
-def is_hybrid(account):
-    return 'hybrid' in roster[account]['type'].lower()
+# def is_hybrid(account):
+#     return 'hybrid' in roster[account]['type'].lower()
 
 
-def is_ghost(account):
-    return 'ghost' in roster[account]['type'].lower()
+# def is_ghost(account):
+#     return 'ghost' in roster[account]['type'].lower()
 
 
-def is_def(account):
-    return 'def' in roster[account]['type'].lower()
+# def is_def(account):
+#     return 'def' in roster[account]['type'].lower()
 
 
-async def list_players(message):
-    offs = []
-    hybrids = []
-    defs = []
-    techs = []
-    for account in roster.keys():
-        acc_string = account + ' - ' + \
-            roster[account]['barcode'] + ' - ' + \
-            roster[account]['type'] + ': ' + roster[account]['players']
-        if is_off(account):
-            offs.append(acc_string)
-        elif is_hybrid(account) or is_ghost(account):
-            hybrids.append(acc_string)
-        elif is_def(account):
-            defs.append(acc_string)
-        else:
-            techs.append(acc_string)
-    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
-    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
-    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
-    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
+# async def list_players(message):
+#     offs = []
+#     hybrids = []
+#     defs = []
+#     techs = []
+#     for account in roster.keys():
+#         acc_string = account + ' - ' + \
+#             roster[account]['barcode'] + ' - ' + \
+#             roster[account]['type'] + ': ' + roster[account]['players']
+#         if is_off(account):
+#             offs.append(acc_string)
+#         elif is_hybrid(account) or is_ghost(account):
+#             hybrids.append(acc_string)
+#         elif is_def(account):
+#             defs.append(acc_string)
+#         else:
+#             techs.append(acc_string)
+#     await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(sorted(offs)))
+#     await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(sorted(hybrids)))
+#     await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(sorted(defs)))
+#     await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(sorted(techs)))
 
 
-async def closest(message):
-    content = message.content.split(' ')
-    if len(content) != 3:
-        await message.channel.send('syntax:')
-        await message.channel.send('!closest x y')
-        return
+# async def closest(message):
+#     content = message.content.split(' ')
+#     if len(content) != 3:
+#         await message.channel.send('syntax:')
+#         await message.channel.send('!closest x y')
+#         return
 
-    x1 = int(content[1])
-    y1 = int(content[2])
+#     x1 = int(content[1])
+#     y1 = int(content[2])
 
-    def sortByDistance(key):
-        if 'capital' in roster[key].keys():
-            capital = roster[key]['capital']
-        else:
-            capital = {'x': 0, 'y': 0}
-        return distance(x1, y1, capital['x'], capital['y'])
+#     def sortByDistance(key):
+#         if 'capital' in roster[key].keys():
+#             capital = roster[key]['capital']
+#         else:
+#             capital = {'x': 0, 'y': 0}
+#         return distance(x1, y1, capital['x'], capital['y'])
 
-    sortedRoster = sorted(roster.copy().keys(), key=sortByDistance)
+#     sortedRoster = sorted(roster.copy().keys(), key=sortByDistance)
 
-    offs = []
-    hybrids = []
-    defs = []
-    techs = []
+#     offs = []
+#     hybrids = []
+#     defs = []
+#     techs = []
 
-    for account in sortedRoster:
-        if 'capital' in roster[account].keys():
-            x2 = roster[account]['capital']['x']
-            y2 = roster[account]['capital']['y']
-        else:
-            x2 = 0
-            y2 = 0
-        dist = distance(x1, y1, x2, y2)
-        acc_string = 'Distance (' + str(x2) + '|' + str(y2) + '): ' + "{:.1f}".format(dist) + ' - ' + account + ' - ' + \
-            roster[account]['barcode'] + ' - ' + \
-            roster[account]['type'] + ': ' + roster[account]['players']
-        if is_off(account):
-            offs.append(acc_string)
-        elif is_hybrid(account) or is_ghost(account):
-            hybrids.append(acc_string)
-        elif is_def(account):
-            defs.append(acc_string)
-        else:
-            techs.append(acc_string)
+#     for account in sortedRoster:
+#         if 'capital' in roster[account].keys():
+#             x2 = roster[account]['capital']['x']
+#             y2 = roster[account]['capital']['y']
+#         else:
+#             x2 = 0
+#             y2 = 0
+#         dist = distance(x1, y1, x2, y2)
+#         acc_string = 'Distance (' + str(x2) + '|' + str(y2) + '): ' + "{:.1f}".format(dist) + ' - ' + account + ' - ' + \
+#             roster[account]['barcode'] + ' - ' + \
+#             roster[account]['type'] + ': ' + roster[account]['players']
+#         if is_off(account):
+#             offs.append(acc_string)
+#         elif is_hybrid(account) or is_ghost(account):
+#             hybrids.append(acc_string)
+#         elif is_def(account):
+#             defs.append(acc_string)
+#         else:
+#             techs.append(acc_string)
 
-    await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(offs))
-    await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(hybrids))
-    await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(defs))
-    await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(techs))
-
-
-async def update_player(message):
-    content = message.content.split('\n')
-    if len(content) < 5:
-        await message.channel.send('syntax:')
-        await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers\ncapitalX capitalY (-25 -37)')
-        return
-    barcode = content[0][content[0].find(' ')+1:]
-    account_name = content[1]
-    type = content[2]
-    players = content[3]
-    capital = content[4].split(' ')
-    new_account = {}
-    new_account['barcode'] = barcode
-    new_account['type'] = type
-    new_account['players'] = players
-    new_account['capital'] = {
-        'x': int(capital[0]),
-        'y': int(capital[1])
-    }
-    old_name = barcodes_to_names[barcode]
-    if old_name in roster:
-        del roster[old_name]
-    roster[account_name] = new_account
-    json1 = json.dumps(roster)
-    file1 = open('data/roster.json', 'w+')
-    file1.write(json1)
-    barcodes_to_names[barcode] = account_name
-    json2 = json.dumps(barcodes_to_names)
-    file2 = open('data/barcodes_to_names.json', 'w+')
-    file2.write(json2)
-    print('updated:')
-    print(roster[account_name])
-    await message.channel.send(account_name + ' - ' + barcode + ' - ' + type + ': ' + players)
+#     await message.channel.send('🗡 OFF 🗡\n' + '\n'.join(offs))
+#     await message.channel.send('🏹 HYBRID/GHOST 🏹\n' + '\n'.join(hybrids))
+#     await message.channel.send('🛡 DEF 🛡\n' + '\n'.join(defs))
+#     await message.channel.send('🔨 TECH 🔨\n' + '\n'.join(techs))
 
 
-async def register_player(message):
-    content = message.content.split('\n')
-    if len(content) < 4:
-        await message.channel.send('syntax:')
-        await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers\ncapitalX capitalY (-25 -37)')
-        return
-    account = content[0][content[0].find(' ')+1:]
-    type = content[1]
-    players = content[2]
-    capital = content[3].split(' ')
-    barcode = new_barcode()
-    roster[account] = {}
-    roster[account]['barcode'] = barcode
-    roster[account]['type'] = type
-    roster[account]['players'] = players
-    roster[account]['capital'] = {
-        'x': int(capital[0]),
-        'y': int(capital[1])
-    }
-    json1 = json.dumps(roster)
-    file1 = open('data/roster.json', 'w+')
-    file1.write(json1)
-    barcodes_to_names[barcode] = account
-    json2 = json.dumps(barcodes_to_names)
-    file2 = open('data/barcodes_to_names.json', 'w+')
-    file2.write(json2)
-    print('registered:')
-    print(roster[account])
-    await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
+# async def update_player(message):
+#     content = message.content.split('\n')
+#     if len(content) < 5:
+#         await message.channel.send('syntax:')
+#         await message.channel.send('!update barcode (lIIIIIllIlllIl)\naccount_name (SPANK YOU)\naccount_type (Teuton Off)\nplayers\ncapitalX capitalY (-25 -37)')
+#         return
+#     barcode = content[0][content[0].find(' ')+1:]
+#     account_name = content[1]
+#     type = content[2]
+#     players = content[3]
+#     capital = content[4].split(' ')
+#     new_account = {}
+#     new_account['barcode'] = barcode
+#     new_account['type'] = type
+#     new_account['players'] = players
+#     new_account['capital'] = {
+#         'x': int(capital[0]),
+#         'y': int(capital[1])
+#     }
+#     old_name = barcodes_to_names[barcode]
+#     if old_name in roster:
+#         del roster[old_name]
+#     roster[account_name] = new_account
+#     json1 = json.dumps(roster)
+#     file1 = open('data/roster.json', 'w+')
+#     file1.write(json1)
+#     barcodes_to_names[barcode] = account_name
+#     json2 = json.dumps(barcodes_to_names)
+#     file2 = open('data/barcodes_to_names.json', 'w+')
+#     file2.write(json2)
+#     print('updated:')
+#     print(roster[account_name])
+#     await message.channel.send(account_name + ' - ' + barcode + ' - ' + type + ': ' + players)
+
+
+# async def register_player(message):
+#     content = message.content.split('\n')
+#     if len(content) < 4:
+#         await message.channel.send('syntax:')
+#         await message.channel.send('!register account_name (SPANK YOU)\naccount_type (TEUTON OFF)\nplayers\ncapitalX capitalY (-25 -37)')
+#         return
+#     account = content[0][content[0].find(' ')+1:]
+#     type = content[1]
+#     players = content[2]
+#     capital = content[3].split(' ')
+#     barcode = new_barcode()
+#     roster[account] = {}
+#     roster[account]['barcode'] = barcode
+#     roster[account]['type'] = type
+#     roster[account]['players'] = players
+#     roster[account]['capital'] = {
+#         'x': int(capital[0]),
+#         'y': int(capital[1])
+#     }
+#     json1 = json.dumps(roster)
+#     file1 = open('data/roster.json', 'w+')
+#     file1.write(json1)
+#     barcodes_to_names[barcode] = account
+#     json2 = json.dumps(barcodes_to_names)
+#     file2 = open('data/barcodes_to_names.json', 'w+')
+#     file2.write(json2)
+#     print('registered:')
+#     print(roster[account])
+#     await message.channel.send(account + ' - ' + barcode + ' - ' + type + ': ' + players)
 
 
 def time_now():
@@ -366,11 +366,11 @@ async def process(message):
         await message.channel.send('no account provided')
         return
 
-    for name_candidate in roster.keys():
-        if account_name.strip().lower() == name_candidate.lower():
-            print('converting to barcode')
-            account_name = roster[name_candidate]['barcode']
-            break
+    # for name_candidate in roster.keys():
+    #     if account_name.strip().lower() == name_candidate.lower():
+    #         print('converting to barcode')
+    #         account_name = roster[name_candidate]['barcode']
+    #         break
 
     if account_name.strip().lower() not in village_data.keys():
         await message.channel.send('account not found')
@@ -401,7 +401,7 @@ async def process(message):
     msg = await message.channel.send(channel_response)
     await msg.add_reaction('🆘')
 
-    await post_sheets(worksheet, json_rows)
+    # await post_sheets(worksheet, json_rows)
     # await post_sheets(worksheet2, json_rows)
     # await post_sheets(worksheet3, json_rows)
 
@@ -616,39 +616,39 @@ async def addvillage(message):
     await message.channel.send('village added')
 
 
-async def post_sheets(sheet_tab, json_rows):
-    mapped_rows = list(map(json_to_sheet_values, json_rows))
-    print(mapped_rows)
-    sheet_tab.add_rows(len(mapped_rows))
-    next_free_row = len(sheet_tab.get_all_values()) + 1
-    print(next_free_row)
-    sheet_tab.update(
-        f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
+# async def post_sheets(sheet_tab, json_rows):
+#     mapped_rows = list(map(json_to_sheet_values, json_rows))
+#     print(mapped_rows)
+#     sheet_tab.add_rows(len(mapped_rows))
+#     next_free_row = len(sheet_tab.get_all_values()) + 1
+#     print(next_free_row)
+#     sheet_tab.update(
+#         f'A{next_free_row}:J{next_free_row + len(mapped_rows)}', mapped_rows, raw=False)
 
 
-def json_to_sheet_values(json_row):
-    row = []
-    attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
-    attacker_hash = attacker_hash.replace('–', '-')
-    attacker_ally = ''
-    if attacker_hash in ally_data.keys():
-        attacker_ally = ally_data[attacker_hash]
-    target_hash = json_row['target_x'] + ";" + json_row['target_y']
-    target_hash = target_hash.replace('–', '-')
-    row.append(datetime.strptime(
-        json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
-    row.append(json_row['waves'])
-    row.append(json_row['attacking_player'] + ' [' + attacker_ally +
-               '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
-    row.append(json_row['attacker_x'].replace('-', '−'))
-    row.append(json_row['attacker_y'].replace('-', '−'))
-    row.append(json_row['target_name'] + ' [' + ally_data[target_hash] +
-               '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
-    row.append(json_row['target_x'].replace('-', '−'))
-    row.append(json_row['target_y'].replace('-', '−'))
-    row.append(json_row['comment_text'])
-    row.append(time_now().strftime('%Y-%m-%d %H.%M.%S'))
-    return row
+# def json_to_sheet_values(json_row):
+#     row = []
+#     attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
+#     attacker_hash = attacker_hash.replace('–', '-')
+#     attacker_ally = ''
+#     if attacker_hash in ally_data.keys():
+#         attacker_ally = ally_data[attacker_hash]
+#     target_hash = json_row['target_x'] + ";" + json_row['target_y']
+#     target_hash = target_hash.replace('–', '-')
+#     row.append(datetime.strptime(
+#         json_row['landing_time'], '%d.%m.%Y/%H:%M:%S').strftime('%Y-%m-%d %H.%M.%S'))
+#     row.append(json_row['waves'])
+#     row.append(json_row['attacking_player'] + ' [' + attacker_ally +
+#                '] (' + json_row['attacker_x'] + '|' + json_row['attacker_y'] + ')')
+#     row.append(json_row['attacker_x'].replace('-', '−'))
+#     row.append(json_row['attacker_y'].replace('-', '−'))
+#     row.append(json_row['target_name'] + ' [' + ally_data[target_hash] +
+#                '] (' + json_row['target_x'] + '|' + json_row['target_y'] + ')')
+#     row.append(json_row['target_x'].replace('-', '−'))
+#     row.append(json_row['target_y'].replace('-', '−'))
+#     row.append(json_row['comment_text'])
+#     row.append(time_now().strftime('%Y-%m-%d %H.%M.%S'))
+#     return row
 
 
 def distance(x1, y1, x2, y2, width=401):
