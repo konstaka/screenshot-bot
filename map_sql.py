@@ -20,7 +20,7 @@ def update():
         if len(first_numbers) == 5 and len(rest) == 7:
             if not rest[3].lower() in village_data.keys():
                 village_data[rest[3].lower()] = {}
-            village_data[rest[3].lower()][rest[1]] = {
+            village_data[rest[3].lower()][rest[1].replace("’", "'")] = {
                 "x_coord": first_numbers[1], "y_coord": first_numbers[2]
             }
             village_hash = first_numbers[1] + ";" + first_numbers[2]
