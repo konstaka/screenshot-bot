@@ -390,16 +390,20 @@ async def process(message):
 
     ocr_response = handle_image(account_name, message.attachments[0].url)
 
+
     channel_rows, json_rows = await parse_string_to_sheets_csv(
         message,
         account_name,
         comment_text,
-        ocr_response.full_text_annotation.text
+        ocr_response.full_text_annotation.text        
     )
 
-    channel_response = '\n'.join(channel_rows)
-    msg = await message.channel.send(channel_response)
-    await msg.add_reaction('🆘')
+    print(channel_rows)
+    print(json_rows)
+
+    #channel_response = '\n'.join(channel_rows)
+    #msg = await message.channel.send(channel_response)
+    #await msg.add_reaction('🆘')
 
     # await post_sheets(worksheet, json_rows)
     # await post_sheets(worksheet2, json_rows)
@@ -418,72 +422,125 @@ def handle_image(account_name, url):
     #print ('done')
     return ocr_response
 
-
 async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_text):
-    print(ocr_text)
+    #print(ocr_text)
+    
 
     lines = list(filter(lambda x: x not in [
                  '?', 'Arrival', 'Troops'], ocr_text.split('\n')))
-    print(lines)
+    
+    coordinates = [x for x in lines if '(' and ')' in x]
+    travel_times = [x for x in lines if 'in ' in x]
+    landing_times = [x for x in lines if 'at ' in x]
+    attackers = [x for x in lines if ' attacks ' in x]
+    #print(coordinates)
+    #print(travel_times)
+    #print(landing_times)
+    #print(attackers)
+    #print(lines)
+
+    #while True:
 
     json_rows = []
-    wave_counts = {}
+    wave_counts = {}   
+    for i in range(len(attackers)):
+        
+        displayed_name = account_name.strip()
+    
+        #coordinates = []
+        #attacking_players = []
+        #for entry in lines_unique:
+            #if '(' and ')' in entry:
+                #coordinates.append(entry)
+            #if ' attacks ' in entry:
+                #attacks = entry.split(' attacks ')
+                #attacking_players.append(attacks[0])
+                #target_village = attacks[1]
+            #if ' raids ' in entry:
+                #await message.add_reaction('🇫')
+                #await message.add_reaction('🇦')
+                #await message.add_reaction('🇷')
+                #await message.add_reaction('🇲')
+           
 
-    while True:
-        attacker_village = lines.pop(0)
-        if not attacker_village:
-            break
-        if 'Troops in this village and its oases' in attacker_village:
-            break
-        if 'Incoming troops' in attacker_village:
-            continue
 
-        event_line = lines.pop(0)
-        while ' reinforces ' not in event_line and ' attacks ' not in event_line and ' raids ' not in event_line:
-            event_line = lines.pop(0)
-        if ' reinforces ' in event_line or ' raids ' in event_line:
-            if ' raids ' in event_line:
-                await message.add_reaction('🇫')
-                await message.add_reaction('🇦')
-                await message.add_reaction('🇷')
-                await message.add_reaction('🇲')
-            lines.pop(0)
-            travel_hours_in = lines.pop(0)
-            while 'in' not in travel_hours_in:
-                travel_hours_in = lines.pop(0)
-            lines.pop(0)
-            continue
-        if ' attacks ' not in event_line and ' attacks ' in attacker_village:
+    
+        #attacker_village = lines.pop(0)
+        #if not attacker_village:
+            #break
+        #if 'Troops in this village and its oases' in attacker_village:
+            #break
+        #if 'Incoming troops' in attacker_village:
+            #continue
+        
+        #coords = lines.pop(0)
+        #travel_hours_in = lines.pop(0)
+        #event_line = lines.pop(0)
+        #landing_time = lines.pop(-1).split('at')[1].strip()      
+        
+        #while ' reinforces ' not in event_line and ' attacks ' not in event_line and ' raids ' not in event_line:
+            #break
+
+        #if ' reinforces ' in event_line or ' raids ' in event_line:
+
+           # if ' raids ' in event_line:                
+                #await message.add_reaction('🇫')
+                #await message.add_reaction('🇦')
+                #await message.add_reaction('🇷')
+                #await message.add_reaction('🇲')
+            
+            #travel_hours_in = lines.pop(0)
+            #while 'in' not in travel_hours_in:
+                #travel_hours_in = lines.pop(0)
+            #lines.pop(0)
+            #continue
+
+        #if ' attacks ' not in event_line and ' attacks ' in attacker_village:
             # it was probably coords, put it back.
             # most probable cause: attacker village read after event line
-            lines.insert(0, event_line)
-            event_line = attacker_village
-        attacks = event_line.split(' attacks ')
+            #lines.insert(0, event_line)
+            #event_line = attacker_village
+            #print("Huh")
+
+        attacks = attackers[i].split(' attacks ')
         attacking_player = attacks[0]
         target_village = attacks[1]
 
         if target_village not in village_data[account_name.strip().lower()].keys():
             return ['target village not found'], []
 
-        coords = lines.pop(0)
-        while '(' not in coords and ')' not in coords:
-            coords = lines.pop(0)
-        # Hacky monkeypatch to catch the one violating x-coord...
+        coords = coordinates[i]
+        #coords = lines.pop(0)
+        #while '(' not in coords and ')' not in coords:
+            #coords = lines.pop(0)
+        # Hacky monkeypatch to catch the one violating x-coord..
         if '|' not in coords and (coords.startswith('-91') or coords.startswith('–91')):
             attacker_x = '-9'
             attacker_y = coords[2:].replace(')', '').strip().replace('–', '-')
+        elif '|' not in coords:            
+            if '/' in coords:
+                coords = coords.split('/')
+                attacker_x = coords[0].replace('(', '').strip().replace('–', '-')
+                attacker_y = coords[1].replace(')', '').strip().replace('–', '-')
+            else:
+                print("Coordinates invalid, fix pls: {}".format(coords))
+                break
         else:
             coords = coords.split('|')
             attacker_x = coords[0].replace('(', '').strip().replace('–', '-')
             attacker_y = coords[1].replace(')', '').strip().replace('–', '-')
 
-        travel_hours_in = lines.pop(0)
-        while 'in' not in travel_hours_in:
-            travel_hours_in = lines.pop(0)
-        travel_hours_in = travel_hours_in.split(':')[0]
+        #travel_hours_in = lines.pop(0)
+        #while 'in' not in travel_hours_in:
+            #travel_hours_in = lines.pop(0)
+        travel_hours_in = travel_times[i]        
+        travel_hours_in = travel_hours_in.split(':')[0].split(':')[0]
+        #travel_hours_in = travel_hours_in.split(':')[0]
         travel_hours = int(travel_hours_in.split('in')[1].strip())
+            
+        landing_time = landing_times[i].split('at')[1].strip()   
         landing_date = date.today()
-        landing_time = lines.pop(0).split('at')[1].strip()
+        
         landing_time_obj = datetime.strptime(
             landing_date.strftime(
                 '%d.%m.%Y ') + landing_time.replace('.', ':'), '%d.%m.%Y %H:%M:%S'
@@ -494,9 +551,9 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
         if (time_now() - landing_time_obj).total_seconds() > 0:
             landing_date = landing_date + timedelta(days=1)
 
-        displayed_name = account_name.strip()
-        if displayed_name in barcodes_to_names.keys():
-            displayed_name = barcodes_to_names[displayed_name]
+        
+        #if displayed_name in barcodes_to_names.keys():
+            #displayed_name = barcodes_to_names[displayed_name]
 
         row = {
             'landing_time': landing_date.strftime('%d.%m.%Y/') + landing_time.replace('.', ':'),
@@ -507,7 +564,7 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             'attacker_x': attacker_x,
             'attacker_y': attacker_y,
         }
-        # print(row)
+        
         row_hash = row['landing_time']\
             + ';' + row['target_x']\
             + ';' + row['target_y']\
@@ -517,37 +574,38 @@ async def parse_string_to_sheets_csv(message, account_name, comment_text, ocr_te
             wave_counts[row_hash] = 0
             json_rows.append(row)
         wave_counts[row_hash] = wave_counts[row_hash] + 1
+       
+       
+        #print(rows)        
+        channel_rows = []
+        for json_row in json_rows:
+            row_hash = json_row['landing_time']\
+                + ';' + json_row['target_x']\
+                + ';' + json_row['target_y']\
+                + ';' + json_row['attacker_x']\
+                + ';' + json_row['attacker_y']
+            json_row['waves'] = '{}'.format(wave_counts[row_hash])
+            json_row['comment_text'] = comment_text
+            attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
+            attacker_hash = attacker_hash.replace('–', '-')
+            attacker_ally = ''
+            if attacker_hash in ally_data.keys():
+                attacker_ally = ally_data[attacker_hash]
+            target_hash = json_row['target_x'] + ";" + json_row['target_y']
+            target_hash = target_hash.replace('–', '-')
+            channel_row = json_row['landing_time']\
+                + ' ' + '{}'.format(json_row['waves'])\
+                + ' ' + json_row['attacking_player'] + '/[' + attacker_ally + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
+                + ' ' + json_row['attacker_x']\
+                + ' ' + json_row['attacker_y']\
+                + ' ' + json_row['target_name'] + '/[' + ally_data[target_hash] + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
+                + ' ' + json_row['target_x']\
+                + ' ' + json_row['target_y']\
+                + ' ' + json_row['comment_text']\
+                + ' ' + time_now().strftime('%d.%m.%Y/%H:%M')
+            #print(channel_row)
+            channel_rows.append(channel_row)
 
-    # print(rows)
-    # print(wave_counts)
-    channel_rows = []
-    for json_row in json_rows:
-        row_hash = json_row['landing_time']\
-            + ';' + json_row['target_x']\
-            + ';' + json_row['target_y']\
-            + ';' + json_row['attacker_x']\
-            + ';' + json_row['attacker_y']
-        json_row['waves'] = '{}'.format(wave_counts[row_hash])
-        json_row['comment_text'] = comment_text
-        attacker_hash = json_row['attacker_x'] + ";" + json_row['attacker_y']
-        attacker_hash = attacker_hash.replace('–', '-')
-        attacker_ally = ''
-        if attacker_hash in ally_data.keys():
-            attacker_ally = ally_data[attacker_hash]
-        target_hash = json_row['target_x'] + ";" + json_row['target_y']
-        target_hash = target_hash.replace('–', '-')
-        channel_row = json_row['landing_time']\
-            + ' ' + '{}'.format(json_row['waves'])\
-            + ' ' + json_row['attacking_player'] + '/[' + attacker_ally + ']/(' + json_row['attacker_x'] + '\|' + json_row['attacker_y'] + ')'\
-            + ' ' + json_row['attacker_x']\
-            + ' ' + json_row['attacker_y']\
-            + ' ' + json_row['target_name'] + '/[' + ally_data[target_hash] + ']/(' + json_row['target_x'] + '\|' + json_row['target_y'] + ')'\
-            + ' ' + json_row['target_x']\
-            + ' ' + json_row['target_y']\
-            + ' ' + json_row['comment_text']\
-            + ' ' + time_now().strftime('%d.%m.%Y/%H:%M')
-        print(channel_row)
-        channel_rows.append(channel_row)
 
     return channel_rows, json_rows
 
