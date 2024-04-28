@@ -13,7 +13,7 @@ const offsPerAlliance = {}
 
 for (const offRow of offsList) {
   if (offRow) {
-    const village = villages.find(villa =>
+    const village = villages.find((villa) =>
       offRow.includes(`x=${villa.xCoord}&y=${villa.yCoord} `)
     )
     if (village) {
@@ -30,7 +30,7 @@ for (const offRow of offsList) {
   }
 }
 
-Object.keys(offsPerAlliance).forEach(allianceName => {
+Object.keys(offsPerAlliance).forEach((allianceName) => {
   console.log(allianceName)
   console.log(offsPerAlliance[allianceName].length)
   const list = [
@@ -39,8 +39,8 @@ Object.keys(offsPerAlliance).forEach(allianceName => {
     allianceName,
     '',
     ...offsPerAlliance[allianceName].map(
-      off =>
-        `=HYPERLINK("${process.env.SERVER_URL}/position_details.php?x=${off.xCoord}&y=${off.yCoord}"; "${off.playerName}")\tOff\t${off.xCoord}\t${off.yCoord}\t15.00.00\t\t\t${off.notes}`
+      (off) =>
+        `=HYPERLINK("${process.env.SERVER_URL}/karte.php?x=${off.xCoord}&y=${off.yCoord}"; "${off.playerName}")\tOff\t${off.xCoord}\t${off.yCoord}\t15.00.00\t\t\t${off.notes}`
     ),
   ]
   fs.writeFileSync(`./data/${allianceName}_offs.txt`, list.join('\n'))
