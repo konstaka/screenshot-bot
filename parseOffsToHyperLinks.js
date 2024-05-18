@@ -9,6 +9,7 @@ const villages = parseMapSqlToVillages()
 const offsTxt = fs.readFileSync('./data/offs.txt', 'utf-8')
 const offsList = offsTxt.split('\n')
 
+const offs = []
 const offsPerAlliance = {}
 
 for (const offRow of offsList) {
@@ -21,6 +22,10 @@ for (const offRow of offsList) {
         offsPerAlliance[village.allianceName] = []
       }
       offsPerAlliance[village.allianceName].push({
+        ...village,
+        notes: offRow.substr(offRow.indexOf(' ') + 1),
+      })
+      offs.push({
         ...village,
         notes: offRow.substr(offRow.indexOf(' ') + 1),
       })
@@ -45,3 +50,13 @@ Object.keys(offsPerAlliance).forEach((allianceName) => {
   ]
   fs.writeFileSync(`./data/${allianceName}_offs.txt`, list.join('\n'))
 })
+
+fs.writeFileSync(
+  './data/offs_hyperlinks.txt',
+  offs
+    .map(
+      (off) =>
+        `=HYPERLINK("${process.env.SERVER_URL}/karte.php?x=${off.xCoord}&y=${off.yCoord}"; "${off.playerName}")\tOff\t${off.xCoord}\t${off.yCoord}\t15.00.00\t${off.notes}`
+    )
+    .join('\n')
+)
